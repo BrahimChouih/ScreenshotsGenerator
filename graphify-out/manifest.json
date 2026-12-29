@@ -163,5 +163,65 @@
     "mtime": 1768814347.649902,
     "ast_hash": "56bd00d1db73075d224078102f7182fb",
     "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/scripts/build_project.py": {
+    "mtime": 1798403186.604684,
+    "ast_hash": "d896b5005aae7f59442f05a6de50c607",
+    "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/scripts/validate_project.py": {
+    "mtime": 1798403186.6123881,
+    "ast_hash": "94e86e6a6bab4221cf625e8c3b965baf",
+    "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/SKILL.md": {
+    "mtime": 1798403293.1570573,
+    "ast_hash": "6fb0eae8fd707826376d189f6347b595",
+    "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/references/design-capabilities.md": {
+    "mtime": 1798403293.166065,
+    "ast_hash": "5156d11ca99411dc1b3dca282e611565",
+    "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/references/project-format.md": {
+    "mtime": 1798403293.175308,
+    "ast_hash": "54c8cc6822fdaee05b0e377376eb8242",
+    "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/references/validation-workflow.md": {
+    "mtime": 1798403293.1833093,
+    "ast_hash": "ea85e8f47930c8ae062a302fcca1bbcb",
+    "semantic_hash": ""
+  },
+  "skill-prompt.md": {
+    "mtime": 1798401117.5684104,
+    "ast_hash": "3483123a539123ba9ce3790701fac1b8",
+    "semantic_hash": ""
+  },
+  ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py": {
+    "mtime": 1798403186.5944366,
+    "ast_hash": "59637125e83dad5f8d66493e99f4833e",
+    "semantic_hash": ""
+  },
+  "example-screenshots/screenshot-1.png": {
+    "mtime": 1798402800.9692,
+    "ast_hash": "36139a7522b22d3ae2421959cf1b7eb5",
+    "semantic_hash": ""
+  },
+  "example-screenshots/screenshot-2.png": {
+    "mtime": 1798402800.980959,
+    "ast_hash": "c27b2db641d215f50db846922bd4426a",
+    "semantic_hash": ""
+  },
+  "example-screenshots/screenshot-3.png": {
+    "mtime": 1798402800.9929595,
+    "ast_hash": "74404cecfcd98aa4d4a0cc19092a3d82",
+    "semantic_hash": ""
+  },
+  "example-screenshots/screenshot-4.png": {
+    "mtime": 1798402801.001675,
+    "ast_hash": "7377e864a50ee38e2e8df26dd2f0b5d2",
+    "semantic_hash": ""
   }
 }

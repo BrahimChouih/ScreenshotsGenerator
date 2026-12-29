@@ -21,6 +21,406 @@
   },
   "nodes": [
     {
+      "label": "build_project.py",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "community": 58,
+      "norm_label": "build_project.py"
+    },
+    {
+      "label": "deep_merge()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L150",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "community": 58,
+      "norm_label": "deep_merge()"
+    },
+    {
+      "label": "Any",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "community": 58,
+      "norm_label": "any"
+    },
+    {
+      "label": "_hex_to_rgba()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L161",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_hex_to_rgba",
+      "community": 58,
+      "norm_label": "_hex_to_rgba()"
+    },
+    {
+      "label": "encode_image_bytes()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L168",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "community": 58,
+      "norm_label": "encode_image_bytes()"
+    },
+    {
+      "label": "encode_image_file()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L179",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "community": 58,
+      "norm_label": "encode_image_file()"
+    },
+    {
+      "label": "Path",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_py_path",
+      "community": 58,
+      "norm_label": "path"
+    },
+    {
+      "label": "crop_ui_breakout()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L186",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "community": 58,
+      "norm_label": "crop_ui_breakout()"
+    },
+    {
+      "label": "render_curved_arrow_png()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L233",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "community": 58,
+      "norm_label": "render_curved_arrow_png()"
+    },
+    {
+      "label": "resolve_path()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L345",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_resolve_path",
+      "community": 58,
+      "norm_label": "resolve_path()"
+    },
+    {
+      "label": "normalize_text_block()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L352",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_normalize_text_block",
+      "community": 58,
+      "norm_label": "normalize_text_block()"
+    },
+    {
+      "label": "build_overlays()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L402",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "community": 58,
+      "norm_label": "build_overlays()"
+    },
+    {
+      "label": "build_project()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L458",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "community": 58,
+      "norm_label": "build_project()"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L601",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_main",
+      "community": 58,
+      "norm_label": "main()"
+    },
+    {
+      "label": "Deep-merge dictionaries without mutating inputs; lists replace wholesale.",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L151",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_151",
+      "community": 58,
+      "norm_label": "deep-merge dictionaries without mutating inputs; lists replace wholesale."
+    },
+    {
+      "label": "Read an image file, validate its bytes, and return data URL + dimensions.",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L180",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_180",
+      "community": 58,
+      "norm_label": "read an image file, validate its bytes, and return data url + dimensions."
+    },
+    {
+      "label": "Crop a UI widget/card directly from a raw app screenshot using normalized     co",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L191",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_191",
+      "community": 58,
+      "norm_label": "crop a ui widget/card directly from a raw app screenshot using normalized     co"
+    },
+    {
+      "label": "Render a smooth, 4x-supersampled anti-aliased curved callout arrow onto a     tr",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L234",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_234",
+      "community": 58,
+      "norm_label": "render a smooth, 4x-supersampled anti-aliased curved callout arrow onto a     tr"
+    },
+    {
+      "label": "inspect_screenshot.py",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot",
+      "community": 57,
+      "norm_label": "inspect_screenshot.py"
+    },
+    {
+      "label": "sample_palette()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_sample_palette",
+      "community": 57,
+      "norm_label": "sample_palette()"
+    },
+    {
+      "label": "Path",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_py_path",
+      "community": 57,
+      "norm_label": "path"
+    },
+    {
+      "label": "render_grid_overlay()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_render_grid_overlay",
+      "community": 57,
+      "norm_label": "render_grid_overlay()"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L104",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_main",
+      "community": 57,
+      "norm_label": "main()"
+    },
+    {
+      "label": "validate_project.py",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "community": 57,
+      "norm_label": "validate_project.py"
+    },
+    {
+      "label": "inspect_image_bytes()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L67",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_inspect_image_bytes",
+      "community": 57,
+      "norm_label": "inspect_image_bytes()"
+    },
+    {
+      "label": "decode_data_url()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L140",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "community": 57,
+      "norm_label": "decode_data_url()"
+    },
+    {
+      "label": "Any",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "community": 57,
+      "norm_label": "any"
+    },
+    {
+      "label": "_is_num()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L159",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "community": 57,
+      "norm_label": "_is_num()"
+    },
+    {
+      "label": "_check_hex()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L163",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_check_hex",
+      "community": 57,
+      "norm_label": "_check_hex()"
+    },
+    {
+      "label": "_check_range()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L168",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "community": 57,
+      "norm_label": "_check_range()"
+    },
+    {
+      "label": "_check_font()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L177",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_check_font",
+      "community": 57,
+      "norm_label": "_check_font()"
+    },
+    {
+      "label": "_validate_background()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L190",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "community": 57,
+      "norm_label": "_validate_background()"
+    },
+    {
+      "label": "_validate_screenshot_settings()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L238",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "community": 57,
+      "norm_label": "_validate_screenshot_settings()"
+    },
+    {
+      "label": "_validate_text()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L356",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "community": 57,
+      "norm_label": "_validate_text()"
+    },
+    {
+      "label": "_check_2d_layout_overlap()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L421",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_check_2d_layout_overlap",
+      "community": 57,
+      "norm_label": "_check_2d_layout_overlap()"
+    },
+    {
+      "label": "validate_project_data()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L511",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "community": 57,
+      "norm_label": "validate_project_data()"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L691",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_main",
+      "community": 57,
+      "norm_label": "main()"
+    },
+    {
+      "label": "Return (mime_type, width, height) by parsing PNG/JPEG/WebP/GIF headers.",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L68",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_rationale_68",
+      "community": 57,
+      "norm_label": "return (mime_type, width, height) by parsing png/jpeg/webp/gif headers."
+    },
+    {
+      "label": "Validate and decode a base64 image data URL -> (mime, w, h, byte_len).",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L141",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_rationale_141",
+      "community": 57,
+      "norm_label": "validate and decode a base64 image data url -> (mime, w, h, byte_len)."
+    },
+    {
+      "label": "Validate parsed .screenshotproject dict. Returns (errors, warnings, slide_summar",
+      "file_type": "rationale",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L512",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_scripts_validate_project_rationale_512",
+      "community": 57,
+      "norm_label": "validate parsed .screenshotproject dict. returns (errors, warnings, slide_summar"
+    },
+    {
       "label": "package.json",
       "file_type": "code",
       "source_file": ".opencode/package.json",
@@ -107,7 +507,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "app_getcurrentscreenshot",
-      "community": 1,
+      "community": 35,
       "norm_label": "getcurrentscreenshot()"
     },
     {
@@ -127,7 +527,7 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "app_getscreenshotsettings",
-      "community": 34,
+      "community": 9,
       "norm_label": "getscreenshotsettings()"
     },
     {
@@ -137,7 +537,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "app_gettext",
-      "community": 26,
+      "community": 3,
       "norm_label": "gettext()"
     },
     {
@@ -147,7 +547,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "app_formatvalue",
-      "community": 3,
+      "community": 35,
       "norm_label": "formatvalue()"
     },
     {
@@ -157,7 +557,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "app_setbackground",
-      "community": 1,
+      "community": 35,
       "norm_label": "setbackground()"
     },
     {
@@ -167,7 +567,7 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "app_setscreenshotsetting",
-      "community": 3,
+      "community": 35,
       "norm_label": "setscreenshotsetting()"
     },
     {
@@ -187,7 +587,7 @@
       "source_location": "L191",
       "_origin": "ast",
       "id": "app_setoverlaysetting",
-      "community": 1,
+      "community": 35,
       "norm_label": "setoverlaysetting()"
     },
     {
@@ -197,7 +597,7 @@
       "source_location": "L212",
       "_origin": "ast",
       "id": "app_addoverlay",
-      "community": 1,
+      "community": 35,
       "norm_label": "addoverlay()"
     },
     {
@@ -207,7 +607,7 @@
       "source_location": "L245",
       "_origin": "ast",
       "id": "app_deleteoverlay",
-      "community": 1,
+      "community": 35,
       "norm_label": "deleteoverlay()"
     },
     {
@@ -217,7 +617,7 @@
       "source_location": "L262",
       "_origin": "ast",
       "id": "app_updateoverlayslist",
-      "community": 1,
+      "community": 35,
       "norm_label": "updateoverlayslist()"
     },
     {
@@ -227,7 +627,7 @@
       "source_location": "L335",
       "_origin": "ast",
       "id": "app_setcurrentscreenshotasdefault",
-      "community": 1,
+      "community": 35,
       "norm_label": "setcurrentscreenshotasdefault()"
     },
     {
@@ -257,7 +657,7 @@
       "source_location": "L399",
       "_origin": "ast",
       "id": "app_loadgooglefont",
-      "community": 26,
+      "community": 3,
       "norm_label": "loadgooglefont()"
     },
     {
@@ -267,7 +667,7 @@
       "source_location": "L461",
       "_origin": "ast",
       "id": "app_fetchallgooglefonts",
-      "community": 35,
+      "community": 3,
       "norm_label": "fetchallgooglefonts()"
     },
     {
@@ -287,7 +687,7 @@
       "source_location": "L685",
       "_origin": "ast",
       "id": "app_initfontpicker",
-      "community": 35,
+      "community": 3,
       "norm_label": "initfontpicker()"
     },
     {
@@ -297,7 +697,7 @@
       "source_location": "L710",
       "_origin": "ast",
       "id": "app_initsinglefontpicker",
-      "community": 35,
+      "community": 3,
       "norm_label": "initsinglefontpicker()"
     },
     {
@@ -307,7 +707,7 @@
       "source_location": "L766",
       "_origin": "ast",
       "id": "app_renderfontlist",
-      "community": 35,
+      "community": 3,
       "norm_label": "renderfontlist()"
     },
     {
@@ -317,7 +717,7 @@
       "source_location": "L883",
       "_origin": "ast",
       "id": "app_updatefontpickerpreview",
-      "community": 26,
+      "community": 3,
       "norm_label": "updatefontpickerpreview()"
     },
     {
@@ -327,7 +727,7 @@
       "source_location": "L888",
       "_origin": "ast",
       "id": "app_updatesinglefontpickerpreview",
-      "community": 26,
+      "community": 3,
       "norm_label": "updatesinglefontpickerpreview()"
     },
     {
@@ -557,7 +957,7 @@
       "source_location": "L1059",
       "_origin": "ast",
       "id": "app_loadprojectsmeta",
-      "community": 1,
+      "community": 16,
       "norm_label": "loadprojectsmeta()"
     },
     {
@@ -567,7 +967,7 @@
       "source_location": "L1089",
       "_origin": "ast",
       "id": "app_saveprojectsmeta",
-      "community": 1,
+      "community": 16,
       "norm_label": "saveprojectsmeta()"
     },
     {
@@ -577,7 +977,7 @@
       "source_location": "L1103",
       "_origin": "ast",
       "id": "app_updateprojectselector",
-      "community": 1,
+      "community": 16,
       "norm_label": "updateprojectselector()"
     },
     {
@@ -607,7 +1007,7 @@
       "source_location": "L1215",
       "_origin": "ast",
       "id": "app_savestate",
-      "community": 3,
+      "community": 59,
       "norm_label": "savestate()"
     },
     {
@@ -667,7 +1067,7 @@
       "source_location": "L1617",
       "_origin": "ast",
       "id": "app_resetstatetodefaults",
-      "community": 1,
+      "community": 16,
       "norm_label": "resetstatetodefaults()"
     },
     {
@@ -677,7 +1077,7 @@
       "source_location": "L1697",
       "_origin": "ast",
       "id": "app_switchproject",
-      "community": 1,
+      "community": 16,
       "norm_label": "switchproject()"
     },
     {
@@ -687,7 +1087,7 @@
       "source_location": "L1716",
       "_origin": "ast",
       "id": "app_createproject",
-      "community": 1,
+      "community": 16,
       "norm_label": "createproject()"
     },
     {
@@ -697,7 +1097,7 @@
       "source_location": "L1725",
       "_origin": "ast",
       "id": "app_renameproject",
-      "community": 1,
+      "community": 16,
       "norm_label": "renameproject()"
     },
     {
@@ -707,7 +1107,7 @@
       "source_location": "L1735",
       "_origin": "ast",
       "id": "app_deleteproject",
-      "community": 1,
+      "community": 16,
       "norm_label": "deleteproject()"
     },
     {
@@ -717,7 +1117,7 @@
       "source_location": "L1761",
       "_origin": "ast",
       "id": "app_exportprojectasfile",
-      "community": 1,
+      "community": 16,
       "norm_label": "exportprojectasfile()"
     },
     {
@@ -727,7 +1127,7 @@
       "source_location": "L1847",
       "_origin": "ast",
       "id": "app_exportprojectbyid",
-      "community": 1,
+      "community": 16,
       "norm_label": "exportprojectbyid()"
     },
     {
@@ -737,7 +1137,7 @@
       "source_location": "L1914",
       "_origin": "ast",
       "id": "app_importprojectfromfile",
-      "community": 1,
+      "community": 59,
       "norm_label": "importprojectfromfile()"
     },
     {
@@ -747,7 +1147,7 @@
       "source_location": "L2038",
       "_origin": "ast",
       "id": "app_duplicateproject",
-      "community": 1,
+      "community": 16,
       "norm_label": "duplicateproject()"
     },
     {
@@ -777,7 +1177,7 @@
       "source_location": "L2351",
       "_origin": "ast",
       "id": "app_setupeventlisteners",
-      "community": 3,
+      "community": 35,
       "norm_label": "setupeventlisteners()"
     },
     {
@@ -797,7 +1197,7 @@
       "source_location": "L3479",
       "_origin": "ast",
       "id": "app_updatelanguagemenu",
-      "community": 3,
+      "community": 59,
       "norm_label": "updatelanguagemenu()"
     },
     {
@@ -807,7 +1207,7 @@
       "source_location": "L3495",
       "_origin": "ast",
       "id": "app_updatelanguagebutton",
-      "community": 3,
+      "community": 59,
       "norm_label": "updatelanguagebutton()"
     },
     {
@@ -817,7 +1217,7 @@
       "source_location": "L3500",
       "_origin": "ast",
       "id": "app_switchgloballanguage",
-      "community": 3,
+      "community": 59,
       "norm_label": "switchgloballanguage()"
     },
     {
@@ -827,7 +1227,7 @@
       "source_location": "L3517",
       "_origin": "ast",
       "id": "app_openlanguagesmodal",
-      "community": 3,
+      "community": 59,
       "norm_label": "openlanguagesmodal()"
     },
     {
@@ -837,7 +1237,7 @@
       "source_location": "L3524",
       "_origin": "ast",
       "id": "app_closelanguagesmodal",
-      "community": 3,
+      "community": 35,
       "norm_label": "closelanguagesmodal()"
     },
     {
@@ -847,7 +1247,7 @@
       "source_location": "L3528",
       "_origin": "ast",
       "id": "app_updatelanguageslist",
-      "community": 3,
+      "community": 59,
       "norm_label": "updatelanguageslist()"
     },
     {
@@ -857,7 +1257,7 @@
       "source_location": "L3561",
       "_origin": "ast",
       "id": "app_updateaddlanguageselect",
-      "community": 3,
+      "community": 59,
       "norm_label": "updateaddlanguageselect()"
     },
     {
@@ -867,7 +1267,7 @@
       "source_location": "L3578",
       "_origin": "ast",
       "id": "app_addprojectlanguage",
-      "community": 3,
+      "community": 59,
       "norm_label": "addprojectlanguage()"
     },
     {
@@ -877,7 +1277,7 @@
       "source_location": "L3615",
       "_origin": "ast",
       "id": "app_removeprojectlanguage",
-      "community": 3,
+      "community": 59,
       "norm_label": "removeprojectlanguage()"
     },
     {
@@ -997,7 +1397,7 @@
       "source_location": "L3825",
       "_origin": "ast",
       "id": "app_applytranslations",
-      "community": 3,
+      "community": 1,
       "norm_label": "applytranslations()"
     },
     {
@@ -1007,7 +1407,7 @@
       "source_location": "L3852",
       "_origin": "ast",
       "id": "app_aitranslateall",
-      "community": 16,
+      "community": 0,
       "norm_label": "aitranslateall()"
     },
     {
@@ -1017,7 +1417,7 @@
       "source_location": "L3983",
       "_origin": "ast",
       "id": "app_showappalert",
-      "community": 1,
+      "community": 16,
       "norm_label": "showappalert()"
     },
     {
@@ -1037,7 +1437,7 @@
       "source_location": "L4066",
       "_origin": "ast",
       "id": "app_showtranslateconfirmdialog",
-      "community": 16,
+      "community": 0,
       "norm_label": "showtranslateconfirmdialog()"
     },
     {
@@ -1047,7 +1447,7 @@
       "source_location": "L4180",
       "_origin": "ast",
       "id": "app_translatealltext",
-      "community": 16,
+      "community": 0,
       "norm_label": "translatealltext()"
     },
     {
@@ -1057,7 +1457,7 @@
       "source_location": "L4404",
       "_origin": "ast",
       "id": "app_translatewithanthropic",
-      "community": 16,
+      "community": 0,
       "norm_label": "translatewithanthropic()"
     },
     {
@@ -1067,7 +1467,7 @@
       "source_location": "L4431",
       "_origin": "ast",
       "id": "app_translatewithopenai",
-      "community": 16,
+      "community": 0,
       "norm_label": "translatewithopenai()"
     },
     {
@@ -1077,7 +1477,7 @@
       "source_location": "L4462",
       "_origin": "ast",
       "id": "app_translatewithgoogle",
-      "community": 16,
+      "community": 0,
       "norm_label": "translatewithgoogle()"
     },
     {
@@ -1087,7 +1487,7 @@
       "source_location": "L4484",
       "_origin": "ast",
       "id": "app_settranslatestatus",
-      "community": 16,
+      "community": 0,
       "norm_label": "settranslatestatus()"
     },
     {
@@ -1097,7 +1497,7 @@
       "source_location": "L4493",
       "_origin": "ast",
       "id": "app_opensettingsmodal",
-      "community": 3,
+      "community": 35,
       "norm_label": "opensettingsmodal()"
     },
     {
@@ -1107,7 +1507,7 @@
       "source_location": "L4537",
       "_origin": "ast",
       "id": "app_updateprovidersection",
-      "community": 3,
+      "community": 35,
       "norm_label": "updateprovidersection()"
     },
     {
@@ -1117,7 +1517,7 @@
       "source_location": "L4543",
       "_origin": "ast",
       "id": "app_savesettings",
-      "community": 3,
+      "community": 35,
       "norm_label": "savesettings()"
     },
     {
@@ -1147,7 +1547,7 @@
       "source_location": "L4599",
       "_origin": "ast",
       "id": "app_loadtextuifromscreenshot",
-      "community": 26,
+      "community": 3,
       "norm_label": "loadtextuifromscreenshot()"
     },
     {
@@ -1157,7 +1557,7 @@
       "source_location": "L4604",
       "_origin": "ast",
       "id": "app_loadtextuifromglobal",
-      "community": 26,
+      "community": 3,
       "norm_label": "loadtextuifromglobal()"
     },
     {
@@ -1167,7 +1567,7 @@
       "source_location": "L4609",
       "_origin": "ast",
       "id": "app_updatetextui",
-      "community": 26,
+      "community": 3,
       "norm_label": "updatetextui()"
     },
     {
@@ -1177,7 +1577,7 @@
       "source_location": "L4644",
       "_origin": "ast",
       "id": "app_applypositionpreset",
-      "community": 3,
+      "community": 35,
       "norm_label": "applypositionpreset()"
     },
     {
@@ -1187,7 +1587,7 @@
       "source_location": "L4679",
       "_origin": "ast",
       "id": "app_resetposition",
-      "community": 3,
+      "community": 35,
       "norm_label": "resetposition()"
     },
     {
@@ -1197,7 +1597,7 @@
       "source_location": "L4797",
       "_origin": "ast",
       "id": "app_handlefiles",
-      "community": 25,
+      "community": 0,
       "norm_label": "handlefiles()"
     },
     {
@@ -1207,7 +1607,7 @@
       "source_location": "L4803",
       "_origin": "ast",
       "id": "app_handlefilesfromelectron",
-      "community": 25,
+      "community": 0,
       "norm_label": "handlefilesfromelectron()"
     },
     {
@@ -1217,7 +1617,7 @@
       "source_location": "L4807",
       "_origin": "ast",
       "id": "app_processelectronfilessequentially",
-      "community": 25,
+      "community": 0,
       "norm_label": "processelectronfilessequentially()"
     },
     {
@@ -1227,7 +1627,7 @@
       "source_location": "L4813",
       "_origin": "ast",
       "id": "app_processelectronimagefile",
-      "community": 25,
+      "community": 0,
       "norm_label": "processelectronimagefile()"
     },
     {
@@ -1237,7 +1637,7 @@
       "source_location": "L4870",
       "_origin": "ast",
       "id": "app_processfilessequentially",
-      "community": 25,
+      "community": 0,
       "norm_label": "processfilessequentially()"
     },
     {
@@ -1247,7 +1647,7 @@
       "source_location": "L4876",
       "_origin": "ast",
       "id": "app_processimagefile",
-      "community": 25,
+      "community": 0,
       "norm_label": "processimagefile()"
     },
     {
@@ -1257,7 +1657,7 @@
       "source_location": "L4939",
       "_origin": "ast",
       "id": "app_createnewscreenshot",
-      "community": 25,
+      "community": 0,
       "norm_label": "createnewscreenshot()"
     },
     {
@@ -1417,7 +1817,7 @@
       "source_location": "L5965",
       "_origin": "ast",
       "id": "app_drawscreenshottocontext",
-      "community": 34,
+      "community": 9,
       "norm_label": "drawscreenshottocontext()"
     },
     {
@@ -1427,7 +1827,7 @@
       "source_location": "L6048",
       "_origin": "ast",
       "id": "app_drawdeviceframetocontext",
-      "community": 34,
+      "community": 9,
       "norm_label": "drawdeviceframetocontext()"
     },
     {
@@ -1457,7 +1857,7 @@
       "source_location": "L6256",
       "_origin": "ast",
       "id": "app_drawscreenshot",
-      "community": 34,
+      "community": 9,
       "norm_label": "drawscreenshot()"
     },
     {
@@ -1467,7 +1867,7 @@
       "source_location": "L6351",
       "_origin": "ast",
       "id": "app_drawdeviceframe",
-      "community": 34,
+      "community": 9,
       "norm_label": "drawdeviceframe()"
     },
     {
@@ -1477,7 +1877,7 @@
       "source_location": "L6367",
       "_origin": "ast",
       "id": "app_drawoverlays",
-      "community": 1,
+      "community": 9,
       "norm_label": "drawoverlays()"
     },
     {
@@ -1507,7 +1907,7 @@
       "source_location": "L6578",
       "_origin": "ast",
       "id": "app_roundrect",
-      "community": 34,
+      "community": 9,
       "norm_label": "roundrect()"
     },
     {
@@ -1537,7 +1937,7 @@
       "source_location": "L6632",
       "_origin": "ast",
       "id": "app_exportcurrent",
-      "community": 1,
+      "community": 16,
       "norm_label": "exportcurrent()"
     },
     {
@@ -2971,6 +3371,526 @@
       "norm_label": "graphify"
     },
     {
+      "label": "SKILL.md",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill",
+      "community": 62,
+      "norm_label": "skill.md"
+    },
+    {
+      "label": "Screenshot Project Generator",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_screenshot_project_generator",
+      "community": 62,
+      "norm_label": "screenshot project generator"
+    },
+    {
+      "label": "Non-Negotiable Rules",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_non_negotiable_rules",
+      "community": 62,
+      "norm_label": "non-negotiable rules"
+    },
+    {
+      "label": "Workflow",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_workflow",
+      "community": 26,
+      "norm_label": "workflow"
+    },
+    {
+      "label": "Phase 1: Dynamic Application Understanding",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_1_dynamic_application_understanding",
+      "community": 26,
+      "norm_label": "phase 1: dynamic application understanding"
+    },
+    {
+      "label": "Phase 2: Inspect Raw Application Screenshots",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L45",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_2_inspect_raw_application_screenshots",
+      "community": 26,
+      "norm_label": "phase 2: inspect raw application screenshots"
+    },
+    {
+      "label": "Phase 3: Content Strategy, Headlines & Storytelling Sequence",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L53",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_3_content_strategy_headlines_storytelling_sequence",
+      "community": 26,
+      "norm_label": "phase 3: content strategy, headlines & storytelling sequence"
+    },
+    {
+      "label": "1. Storytelling & Slide Cadence",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L55",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_1_storytelling_slide_cadence",
+      "community": 26,
+      "norm_label": "1. storytelling & slide cadence"
+    },
+    {
+      "label": "2. Headline Architecture & Writing Rules (Strict)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L68",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_2_headline_architecture_writing_rules_strict",
+      "community": 26,
+      "norm_label": "2. headline architecture & writing rules (strict)"
+    },
+    {
+      "label": "Phase 4: Studio-Grade Visual Direction & Breakout Overlays",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L97",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_4_studio_grade_visual_direction_breakout_overlays",
+      "community": 26,
+      "norm_label": "phase 4: studio-grade visual direction & breakout overlays"
+    },
+    {
+      "label": "Phase 5: Generate the Native `.screenshotproject` File",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L120",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_5_generate_the_native_screenshotproject_file",
+      "community": 26,
+      "norm_label": "phase 5: generate the native `.screenshotproject` file"
+    },
+    {
+      "label": "Phase 6: Validate & Visually Audit in Screenshot Editor",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L134",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_6_validate_visually_audit_in_screenshot_editor",
+      "community": 26,
+      "norm_label": "phase 6: validate & visually audit in screenshot editor"
+    },
+    {
+      "label": "Phase 7: Report Deliverables to the User",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L146",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_skill_phase_7_report_deliverables_to_the_user",
+      "community": 26,
+      "norm_label": "phase 7: report deliverables to the user"
+    },
+    {
+      "label": "design-capabilities.md",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities",
+      "community": 62,
+      "norm_label": "design-capabilities.md"
+    },
+    {
+      "label": "Screenshot Editor Design Capabilities, Math & Studio Craft Guide",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "community": 60,
+      "norm_label": "screenshot editor design capabilities, math & studio craft guide"
+    },
+    {
+      "label": "1. Supported Output Dimensions (`state.outputDevice`)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_1_supported_output_dimensions_state_outputdevice",
+      "community": 60,
+      "norm_label": "1. supported output dimensions (`state.outputdevice`)"
+    },
+    {
+      "label": "2. Signature Two-Tier Heroic Typography Math",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_2_signature_two_tier_heroic_typography_math",
+      "community": 60,
+      "norm_label": "2. signature two-tier heroic typography math"
+    },
+    {
+      "label": "Calibrated Two-Tier Typography Scale (Studio Gold Standard)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L41",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_calibrated_two_tier_typography_scale_studio_gold_standard",
+      "community": 60,
+      "norm_label": "calibrated two-tier typography scale (studio gold standard)"
+    },
+    {
+      "label": "3. Background Capabilities & Brand Gradient Craft",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L71",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_3_background_capabilities_brand_gradient_craft",
+      "community": 60,
+      "norm_label": "3. background capabilities & brand gradient craft"
+    },
+    {
+      "label": "4. 2D Device Rendering Math & Locked Studio Grid Recipes",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L84",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_4_2d_device_rendering_math_locked_studio_grid_recipes",
+      "community": 65,
+      "norm_label": "4. 2d device rendering math & locked studio grid recipes"
+    },
+    {
+      "label": "Recommended Primary Grid: `studio-full` (Locked Full-Phone Framing)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L102",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_recommended_primary_grid_studio_full_locked_full_phone_framing",
+      "community": 65,
+      "norm_label": "recommended primary grid: `studio-full` (locked full-phone framing)"
+    },
+    {
+      "label": "Alternative 2D Recipes (Use only when appropriate for the app)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L112",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_alternative_2d_recipes_use_only_when_appropriate_for_the_app",
+      "community": 65,
+      "norm_label": "alternative 2d recipes (use only when appropriate for the app)"
+    },
+    {
+      "label": "Built-In Position Presets (`applyPositionPreset`)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L118",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_built_in_position_presets_applypositionpreset",
+      "community": 65,
+      "norm_label": "built-in position presets (`applypositionpreset`)"
+    },
+    {
+      "label": "5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L134",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_5_ui_breakout_overlays_curved_callout_arrows_secret_sauce",
+      "community": 63,
+      "norm_label": "5. ui breakout overlays & curved callout arrows (secret sauce)"
+    },
+    {
+      "label": "Pattern A: Magnified UI Breakout Card (Breaks Past Phone Bezels)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L146",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_pattern_a_magnified_ui_breakout_card_breaks_past_phone_bezels",
+      "community": 63,
+      "norm_label": "pattern a: magnified ui breakout card (breaks past phone bezels)"
+    },
+    {
+      "label": "Pattern B: Magnified Bottom Input / Action Pill Breakout",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L155",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_pattern_b_magnified_bottom_input_action_pill_breakout",
+      "community": 63,
+      "norm_label": "pattern b: magnified bottom input / action pill breakout"
+    },
+    {
+      "label": "Pattern C: Curved Attention Callout Arrow Overlay",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L163",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_pattern_c_curved_attention_callout_arrow_overlay",
+      "community": 63,
+      "norm_label": "pattern c: curved attention callout arrow overlay"
+    },
+    {
+      "label": "Gallery Cadence Rule for Overlays",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L170",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_gallery_cadence_rule_for_overlays",
+      "community": 63,
+      "norm_label": "gallery cadence rule for overlays"
+    },
+    {
+      "label": "6. 3D Device Mode (`use3D: true`)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L176",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_6_3d_device_mode_use3d_true",
+      "community": 60,
+      "norm_label": "6. 3d device mode (`use3d: true`)"
+    },
+    {
+      "label": "7. Known Screenshot Editor Quirks to Account For",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L185",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_design_capabilities_7_known_screenshot_editor_quirks_to_account_for",
+      "community": 60,
+      "norm_label": "7. known screenshot editor quirks to account for"
+    },
+    {
+      "label": "project-format.md",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format",
+      "community": 62,
+      "norm_label": "project-format.md"
+    },
+    {
+      "label": "Native `.screenshotproject` File Format Reference",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "community": 25,
+      "norm_label": "native `.screenshotproject` file format reference"
+    },
+    {
+      "label": "Overview",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_overview",
+      "community": 25,
+      "norm_label": "overview"
+    },
+    {
+      "label": "Top-Level Schema",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_top_level_schema",
+      "community": 25,
+      "norm_label": "top-level schema"
+    },
+    {
+      "label": "Mandatory Top-Level Checks in `importProjectFromFile()`",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L43",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_mandatory_top_level_checks_in_importprojectfromfile",
+      "community": 25,
+      "norm_label": "mandatory top-level checks in `importprojectfromfile()`"
+    },
+    {
+      "label": "`state.screenshots[]` Entry Schema",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_state_screenshots_entry_schema",
+      "community": 25,
+      "norm_label": "`state.screenshots[]` entry schema"
+    },
+    {
+      "label": "Nested Object Schemas",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L85",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_nested_object_schemas",
+      "community": 64,
+      "norm_label": "nested object schemas"
+    },
+    {
+      "label": "`BackgroundConfig`",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L89",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_backgroundconfig",
+      "community": 64,
+      "norm_label": "`backgroundconfig`"
+    },
+    {
+      "label": "`ScreenshotConfig`",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L119",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_screenshotconfig",
+      "community": 64,
+      "norm_label": "`screenshotconfig`"
+    },
+    {
+      "label": "`OverlayConfig` (Optional items inside `screenshot.overlays[]`)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L162",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_overlayconfig_optional_items_inside_screenshot_overlays",
+      "community": 64,
+      "norm_label": "`overlayconfig` (optional items inside `screenshot.overlays[]`)"
+    },
+    {
+      "label": "`TextConfig`",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L187",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_textconfig",
+      "community": 64,
+      "norm_label": "`textconfig`"
+    },
+    {
+      "label": "Supported Language Codes",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L231",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_supported_language_codes",
+      "community": 25,
+      "norm_label": "supported language codes"
+    },
+    {
+      "label": "Lifecycle Inside Screenshot Editor",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L239",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_lifecycle_inside_screenshot_editor",
+      "community": 25,
+      "norm_label": "lifecycle inside screenshot editor"
+    },
+    {
+      "label": "Campaign Spec Input Format for `scripts/build_project.py`",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L254",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_campaign_spec_input_format_for_scripts_build_project_py",
+      "community": 25,
+      "norm_label": "campaign spec input format for `scripts/build_project.py`"
+    },
+    {
+      "label": "Spec Helper Capabilities",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L342",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_project_format_spec_helper_capabilities",
+      "community": 25,
+      "norm_label": "spec helper capabilities"
+    },
+    {
+      "label": "validation-workflow.md",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow",
+      "community": 61,
+      "norm_label": "validation-workflow.md"
+    },
+    {
+      "label": "Validation & Editor Import Verification Workflow",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow_validation_editor_import_verification_workflow",
+      "community": 61,
+      "norm_label": "validation & editor import verification workflow"
+    },
+    {
+      "label": "Step 1: Automated Structural & Geometric Validation",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow_step_1_automated_structural_geometric_validation",
+      "community": 61,
+      "norm_label": "step 1: automated structural & geometric validation"
+    },
+    {
+      "label": "Step 2: Live Screenshot Editor Import & Round-Trip Verification",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow_step_2_live_screenshot_editor_import_round_trip_verification",
+      "community": 61,
+      "norm_label": "step 2: live screenshot editor import & round-trip verification"
+    },
+    {
+      "label": "Option A: Automated Headless Verification (Recommended when Playwright/Chromium is available)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L37",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow_option_a_automated_headless_verification_recommended_when_playwright_chromium_is_available",
+      "community": 61,
+      "norm_label": "option a: automated headless verification (recommended when playwright/chromium is available)"
+    },
+    {
+      "label": "Option B: Manual Verification in Screenshot Editor (Fallback when no headless browser is installed)",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L55",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow_option_b_manual_verification_in_screenshot_editor_fallback_when_no_headless_browser_is_installed",
+      "community": 61,
+      "norm_label": "option b: manual verification in screenshot editor (fallback when no headless browser is installed)"
+    },
+    {
+      "label": "8-Point Acceptance Checklist",
+      "file_type": "document",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L65",
+      "_origin": "ast",
+      "id": "agents_skills_screenshot_project_generator_references_validation_workflow_8_point_acceptance_checklist",
+      "community": 61,
+      "norm_label": "8-point acceptance checklist"
+    },
+    {
       "label": "graphify.md",
       "file_type": "document",
       "source_file": ".agents/workflows/graphify.md",
@@ -3961,6 +4881,196 @@
       "norm_label": "author"
     },
     {
+      "label": "skill-prompt.md",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "skill_prompt",
+      "community": 34,
+      "norm_label": "skill-prompt.md"
+    },
+    {
+      "label": "Task: Analyze Screenshot Editor and Create a Reusable AI Agent Skill",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "community": 34,
+      "norm_label": "task: analyze screenshot editor and create a reusable ai agent skill"
+    },
+    {
+      "label": "1. Analyze Screenshot Editor",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "skill_prompt_1_analyze_screenshot_editor",
+      "community": 34,
+      "norm_label": "1. analyze screenshot editor"
+    },
+    {
+      "label": "Native Project File Format (Critical)",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L26",
+      "_origin": "ast",
+      "id": "skill_prompt_native_project_file_format_critical",
+      "community": 34,
+      "norm_label": "native project file format (critical)"
+    },
+    {
+      "label": "2. Create a Reusable AI Agent Skill",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L47",
+      "_origin": "ast",
+      "id": "skill_prompt_2_create_a_reusable_ai_agent_skill",
+      "community": 34,
+      "norm_label": "2. create a reusable ai agent skill"
+    },
+    {
+      "label": "3. Dynamic Application Understanding",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L62",
+      "_origin": "ast",
+      "id": "skill_prompt_3_dynamic_application_understanding",
+      "community": 34,
+      "norm_label": "3. dynamic application understanding"
+    },
+    {
+      "label": "4. Screenshot Content Strategy (Very Important)",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L84",
+      "_origin": "ast",
+      "id": "skill_prompt_4_screenshot_content_strategy_very_important",
+      "community": 34,
+      "norm_label": "4. screenshot content strategy (very important)"
+    },
+    {
+      "label": "Headline Structure",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L88",
+      "_origin": "ast",
+      "id": "skill_prompt_headline_structure",
+      "community": 34,
+      "norm_label": "headline structure"
+    },
+    {
+      "label": "Writing Rules",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L116",
+      "_origin": "ast",
+      "id": "skill_prompt_writing_rules",
+      "community": 34,
+      "norm_label": "writing rules"
+    },
+    {
+      "label": "5. Screenshot Storytelling and Ordering",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L133",
+      "_origin": "ast",
+      "id": "skill_prompt_5_screenshot_storytelling_and_ordering",
+      "community": 34,
+      "norm_label": "5. screenshot storytelling and ordering"
+    },
+    {
+      "label": "6. Design and Visual Direction",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L156",
+      "_origin": "ast",
+      "id": "skill_prompt_6_design_and_visual_direction",
+      "community": 34,
+      "norm_label": "6. design and visual direction"
+    },
+    {
+      "label": "7. Generate the Native Screenshot Project (MOST IMPORTANT)",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L173",
+      "_origin": "ast",
+      "id": "skill_prompt_7_generate_the_native_screenshot_project_most_important",
+      "community": 34,
+      "norm_label": "7. generate the native screenshot project (most important)"
+    },
+    {
+      "label": "Single-File Requirement",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L192",
+      "_origin": "ast",
+      "id": "skill_prompt_single_file_requirement",
+      "community": 34,
+      "norm_label": "single-file requirement"
+    },
+    {
+      "label": "Important Restrictions",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L202",
+      "_origin": "ast",
+      "id": "skill_prompt_important_restrictions",
+      "community": 34,
+      "norm_label": "important restrictions"
+    },
+    {
+      "label": "8. Validation",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L213",
+      "_origin": "ast",
+      "id": "skill_prompt_8_validation",
+      "community": 34,
+      "norm_label": "8. validation"
+    },
+    {
+      "label": "9. Expected Skill Workflow",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L230",
+      "_origin": "ast",
+      "id": "skill_prompt_9_expected_skill_workflow",
+      "community": 34,
+      "norm_label": "9. expected skill workflow"
+    },
+    {
+      "label": "10. Skill Structure and Documentation",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L247",
+      "_origin": "ast",
+      "id": "skill_prompt_10_skill_structure_and_documentation",
+      "community": 34,
+      "norm_label": "10. skill structure and documentation"
+    },
+    {
+      "label": "11. Important Constraints",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L273",
+      "_origin": "ast",
+      "id": "skill_prompt_11_important_constraints",
+      "community": 34,
+      "norm_label": "11. important constraints"
+    },
+    {
+      "label": "Final Deliverables",
+      "file_type": "document",
+      "source_file": "skill-prompt.md",
+      "source_location": "L286",
+      "_origin": "ast",
+      "id": "skill_prompt_final_deliverables",
+      "community": 34,
+      "norm_label": "final deliverables"
+    },
+    {
       "label": "Graphify Codebase Rule",
       "file_type": "document",
       "source_file": ".agents/rules/graphify.md",
@@ -4340,6 +5450,1084 @@
     }
   ],
   "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L402",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L458",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L186",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L150",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L161",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_hex_to_rgba",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L601",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_main",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L352",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_normalize_text_block",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L233",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L345",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_resolve_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L409",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L472",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L150",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L358",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_normalize_text_block",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L151",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_151",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_deep_merge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L402",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L458",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L186",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L352",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_normalize_text_block",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L233",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L284",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_hex_to_rgba",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L230",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L169",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_inspect_image_bytes"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L183",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L342",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L437",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L510",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L180",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_180",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_encode_image_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L402",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L458",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L186",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L345",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_resolve_path",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L433",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L191",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_191",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_crop_ui_breakout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L415",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L234",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_rationale_234",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_render_curved_arrow_png",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L427",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_resolve_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L509",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_resolve_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L476",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_normalize_text_block",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L475",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_build_overlays",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L626",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_main",
+      "target": "agents_skills_screenshot_project_generator_scripts_build_project_build_project",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/build_project.py",
+      "source_location": "L628",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_build_project_main",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_main",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_render_grid_overlay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_sample_palette",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L125",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_main",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_sample_palette",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_sample_palette",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_render_grid_overlay",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_py_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L135",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_main",
+      "target": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_render_grid_overlay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py",
+      "source_location": "L122",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_inspect_screenshot_main",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_inspect_image_bytes"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L421",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_2d_layout_overlap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L177",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_font",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L163",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_hex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L140",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_inspect_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L159",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L691",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_main",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L190",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L511",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L238",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L356",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L152",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_inspect_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_rationale_68",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_inspect_image_bytes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L140",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L141",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_rationale_141",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L633",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L316",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_decode_data_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L421",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_check_2d_layout_overlap",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L177",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_check_font",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L163",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_check_hex",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L159",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L190",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L511",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L238",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L356",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L171",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L231",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L548",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L249",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_is_num",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L219",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_hex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L279",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_hex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L408",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_hex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L210",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L546",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L245",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L401",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_range",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L399",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_font",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L580",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_background",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L581",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_screenshot_settings",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L584",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L661",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_check_2d_layout_overlap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L714",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_main",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/scripts/validate_project.py",
+      "source_location": "L512",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_scripts_validate_project_rationale_512",
+      "target": "agents_skills_screenshot_project_generator_scripts_validate_project_validate_project_data",
+      "confidence_score": 1.0
+    },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
@@ -11027,6 +13215,516 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L122",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill",
+      "target": "agents_skills_screenshot_project_generator_references_project_format",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L136",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill",
+      "target": "agents_skills_screenshot_project_generator_skill_screenshot_project_generator",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_screenshot_project_generator",
+      "target": "agents_skills_screenshot_project_generator_skill_non_negotiable_rules",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_screenshot_project_generator",
+      "target": "agents_skills_screenshot_project_generator_skill_workflow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_1_dynamic_application_understanding",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_2_inspect_raw_application_screenshots",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_3_content_strategy_headlines_storytelling_sequence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_4_studio_grade_visual_direction_breakout_overlays",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L120",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_5_generate_the_native_screenshotproject_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_6_validate_visually_audit_in_screenshot_editor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L146",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_workflow",
+      "target": "agents_skills_screenshot_project_generator_skill_phase_7_report_deliverables_to_the_user",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_phase_3_content_strategy_headlines_storytelling_sequence",
+      "target": "agents_skills_screenshot_project_generator_skill_1_storytelling_slide_cadence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/SKILL.md",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_skill_phase_3_content_strategy_headlines_storytelling_sequence",
+      "target": "agents_skills_screenshot_project_generator_skill_2_headline_architecture_writing_rules_strict",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_1_supported_output_dimensions_state_outputdevice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_2_signature_two_tier_heroic_typography_math",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_3_background_capabilities_brand_gradient_craft",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L84",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_4_2d_device_rendering_math_locked_studio_grid_recipes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_5_ui_breakout_overlays_curved_callout_arrows_secret_sauce",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L176",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_6_3d_device_mode_use3d_true",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L185",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_screenshot_editor_design_capabilities_math_studio_craft_guide",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_7_known_screenshot_editor_quirks_to_account_for",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_2_signature_two_tier_heroic_typography_math",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_calibrated_two_tier_typography_scale_studio_gold_standard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L112",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_4_2d_device_rendering_math_locked_studio_grid_recipes",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_alternative_2d_recipes_use_only_when_appropriate_for_the_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L118",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_4_2d_device_rendering_math_locked_studio_grid_recipes",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_built_in_position_presets_applypositionpreset",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L102",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_4_2d_device_rendering_math_locked_studio_grid_recipes",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_recommended_primary_grid_studio_full_locked_full_phone_framing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L170",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_5_ui_breakout_overlays_curved_callout_arrows_secret_sauce",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_gallery_cadence_rule_for_overlays",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L146",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_5_ui_breakout_overlays_curved_callout_arrows_secret_sauce",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_pattern_a_magnified_ui_breakout_card_breaks_past_phone_bezels",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L155",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_5_ui_breakout_overlays_curved_callout_arrows_secret_sauce",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_pattern_b_magnified_bottom_input_action_pill_breakout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/design-capabilities.md",
+      "source_location": "L163",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_design_capabilities_5_ui_breakout_overlays_curved_callout_arrows_secret_sauce",
+      "target": "agents_skills_screenshot_project_generator_references_design_capabilities_pattern_c_curved_attention_callout_arrow_overlay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L254",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_campaign_spec_input_format_for_scripts_build_project_py",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L239",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_lifecycle_inside_screenshot_editor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L85",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_nested_object_schemas",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_overview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_state_screenshots_entry_schema",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L231",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_supported_language_codes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_native_screenshotproject_file_format_reference",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_top_level_schema",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_top_level_schema",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_mandatory_top_level_checks_in_importprojectfromfile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L89",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_nested_object_schemas",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_backgroundconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L162",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_nested_object_schemas",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_overlayconfig_optional_items_inside_screenshot_overlays",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L119",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_nested_object_schemas",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_screenshotconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L187",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_nested_object_schemas",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_textconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/project-format.md",
+      "source_location": "L342",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_project_format_campaign_spec_input_format_for_scripts_build_project_py",
+      "target": "agents_skills_screenshot_project_generator_references_project_format_spec_helper_capabilities",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_validation_workflow",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow_validation_editor_import_verification_workflow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_validation_workflow_validation_editor_import_verification_workflow",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow_8_point_acceptance_checklist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_validation_workflow_validation_editor_import_verification_workflow",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow_step_1_automated_structural_geometric_validation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_validation_workflow_validation_editor_import_verification_workflow",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow_step_2_live_screenshot_editor_import_round_trip_verification",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_validation_workflow_step_2_live_screenshot_editor_import_round_trip_verification",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow_option_a_automated_headless_verification_recommended_when_playwright_chromium_is_available",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".agents/skills/screenshot-project-generator/references/validation-workflow.md",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "agents_skills_screenshot_project_generator_references_validation_workflow_step_2_live_screenshot_editor_import_round_trip_verification",
+      "target": "agents_skills_screenshot_project_generator_references_validation_workflow_option_b_manual_verification_in_screenshot_editor_fallback_when_no_headless_browser_is_installed",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": ".agents/workflows/graphify.md",
@@ -11897,6 +14595,186 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "skill_prompt",
+      "target": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L247",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_10_skill_structure_and_documentation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L273",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_11_important_constraints",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_1_analyze_screenshot_editor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_2_create_a_reusable_ai_agent_skill",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_3_dynamic_application_understanding",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L84",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_4_screenshot_content_strategy_very_important",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L133",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_5_screenshot_storytelling_and_ordering",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L156",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_6_design_and_visual_direction",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L173",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_7_generate_the_native_screenshot_project_most_important",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L213",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_8_validation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L230",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_9_expected_skill_workflow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L286",
+      "weight": 1.0,
+      "source": "skill_prompt_task_analyze_screenshot_editor_and_create_a_reusable_ai_agent_skill",
+      "target": "skill_prompt_final_deliverables",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "skill_prompt_1_analyze_screenshot_editor",
+      "target": "skill_prompt_native_project_file_format_critical",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "skill_prompt_4_screenshot_content_strategy_very_important",
+      "target": "skill_prompt_headline_structure",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "skill_prompt_4_screenshot_content_strategy_very_important",
+      "target": "skill_prompt_writing_rules",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L202",
+      "weight": 1.0,
+      "source": "skill_prompt_7_generate_the_native_screenshot_project_most_important",
+      "target": "skill_prompt_important_restrictions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "skill-prompt.md",
+      "source_location": "L192",
+      "weight": 1.0,
+      "source": "skill_prompt_7_generate_the_native_screenshot_project_most_important",
+      "target": "skill_prompt_single_file_requirement",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "conceptually_related_to",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -11943,5 +14821,5 @@
       "source_file": ".opencode/command/speckit.specify.md"
     }
   ],
-  "built_at_commit": "8024155a8605988fc2f82e482279901b15fc34b3"
+  "built_at_commit": "c80aecc7ee5bb5cc543c5808eed7e27fca4c3041"
 }
