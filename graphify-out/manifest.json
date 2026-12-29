@@ -5,8 +5,8 @@
     "semantic_hash": ""
   },
   "app.js": {
-    "mtime": 1784665290.0429866,
-    "ast_hash": "7e0daccf237ee15e63848be34ed28378",
+    "mtime": 1798550091.614078,
+    "ast_hash": "506a550c3a7a25ca62a6b41509a20692",
     "semantic_hash": ""
   },
   "electron/main.js": {
@@ -145,8 +145,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1784638970.310328,
-    "ast_hash": "133b85c8a12de3e5dabedcd96b09d2b7",
+    "mtime": 1798550030.847361,
+    "ast_hash": "df334bd1cf32327c006521cd89980cb8",
     "semantic_hash": ""
   },
   "img/icon.png": {
@@ -202,26 +202,6 @@
   ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py": {
     "mtime": 1798403186.5944366,
     "ast_hash": "59637125e83dad5f8d66493e99f4833e",
-    "semantic_hash": ""
-  },
-  "example-screenshots/screenshot-1.png": {
-    "mtime": 1798402800.9692,
-    "ast_hash": "36139a7522b22d3ae2421959cf1b7eb5",
-    "semantic_hash": ""
-  },
-  "example-screenshots/screenshot-2.png": {
-    "mtime": 1798402800.980959,
-    "ast_hash": "c27b2db641d215f50db846922bd4426a",
-    "semantic_hash": ""
-  },
-  "example-screenshots/screenshot-3.png": {
-    "mtime": 1798402800.9929595,
-    "ast_hash": "74404cecfcd98aa4d4a0cc19092a3d82",
-    "semantic_hash": ""
-  },
-  "example-screenshots/screenshot-4.png": {
-    "mtime": 1798402801.001675,
-    "ast_hash": "7377e864a50ee38e2e8df26dd2f0b5d2",
     "semantic_hash": ""
   }
 }

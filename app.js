@@ -936,64 +936,376 @@ const deviceDimensions = {
 // DOM elements
 const canvas = document.getElementById('preview-canvas');
 const ctx = canvas.getContext('2d');
-const canvasLeft = document.getElementById('preview-canvas-left');
-const ctxLeft = canvasLeft.getContext('2d');
-const canvasRight = document.getElementById('preview-canvas-right');
-const ctxRight = canvasRight.getContext('2d');
-const canvasFarLeft = document.getElementById('preview-canvas-far-left');
-const ctxFarLeft = canvasFarLeft.getContext('2d');
-const canvasFarRight = document.getElementById('preview-canvas-far-right');
-const ctxFarRight = canvasFarRight.getContext('2d');
-const sidePreviewLeft = document.getElementById('side-preview-left');
-const sidePreviewRight = document.getElementById('side-preview-right');
-const sidePreviewFarLeft = document.getElementById('side-preview-far-left');
-const sidePreviewFarRight = document.getElementById('side-preview-far-right');
-const previewStrip = document.querySelector('.preview-strip');
 const canvasWrapper = document.getElementById('canvas-wrapper');
+const canvasArea = document.getElementById('canvas-area');
+const canvasViewport = document.getElementById('canvas-viewport');
+const workspaceBoard = document.getElementById('workspace-board');
+const artboardStrip = document.getElementById('artboard-strip');
 
-let isSliding = false;
-let skipSidePreviewRender = false;  // Flag to skip re-rendering side previews after pre-render
+// Figma/Photoshop-style workspace zoom & pan state
+let canvasZoom = 1; // 1 = 100%
+const MIN_CANVAS_ZOOM = 0.25;
+const MAX_CANVAS_ZOOM = 2.5;
+const CANVAS_ZOOM_STEP = 0.1;
 
-// Two-finger horizontal swipe to navigate between screenshots
-let swipeAccumulator = 0;
-const SWIPE_THRESHOLD = 50; // Minimum accumulated delta to trigger navigation
+let artboardWorkspaceKey = '';
+let hasCenteredInitialArtboard = false;
+let isSpacePressed = false;
+let isPanningWorkspace = false;
+let panStartX = 0;
+let panStartY = 0;
+let panStartScrollLeft = 0;
+let panStartScrollTop = 0;
 
-// Prevent browser back/forward gesture on the entire canvas area
-canvasWrapper.addEventListener('wheel', (e) => {
-    // Prevent horizontal scroll from triggering browser back/forward
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-        e.preventDefault();
+function getPreviewScale(dims) {
+    const maxPreviewWidth = 400;
+    const maxPreviewHeight = 700;
+    const baseScale = Math.min(maxPreviewWidth / dims.width, maxPreviewHeight / dims.height);
+    return baseScale * canvasZoom;
+}
+
+function getArtboardGap() {
+    return Math.max(12, Math.round(28 * canvasZoom));
+}
+
+function invalidateArtboards() {
+    artboardWorkspaceKey = '';
+    if (!artboardStrip) return;
+    artboardStrip.querySelectorAll('.artboard-canvas').forEach((c) => {
+        delete c.dataset.rendered;
+    });
+}
+
+function updateZoomUI() {
+    const slider = document.getElementById('canvas-zoom-slider');
+    const resetBtn = document.getElementById('zoom-reset-btn');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const zoomInBtn = document.getElementById('zoom-in-btn');
+    const pct = Math.round(canvasZoom * 100);
+
+    if (slider && parseInt(slider.value, 10) !== pct) {
+        slider.value = pct;
     }
-}, { passive: false });
-
-previewStrip.addEventListener('wheel', (e) => {
-    // Only handle horizontal scrolling (two-finger swipe on trackpad)
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (isSliding) return;
-    if (state.screenshots.length <= 1) return;
-
-    swipeAccumulator += e.deltaX;
-
-    if (swipeAccumulator > SWIPE_THRESHOLD) {
-        // Swipe left = go to next screenshot
-        const nextIndex = state.selectedIndex + 1;
-        if (nextIndex < state.screenshots.length) {
-            slideToScreenshot(nextIndex, 'right');
-        }
-        swipeAccumulator = 0;
-    } else if (swipeAccumulator < -SWIPE_THRESHOLD) {
-        // Swipe right = go to previous screenshot
-        const prevIndex = state.selectedIndex - 1;
-        if (prevIndex >= 0) {
-            slideToScreenshot(prevIndex, 'left');
-        }
-        swipeAccumulator = 0;
+    if (resetBtn) {
+        resetBtn.textContent = pct + '%';
     }
-}, { passive: false });
+    if (zoomOutBtn) {
+        zoomOutBtn.disabled = pct <= Math.round(MIN_CANVAS_ZOOM * 100);
+    }
+    if (zoomInBtn) {
+        zoomInBtn.disabled = pct >= Math.round(MAX_CANVAS_ZOOM * 100);
+    }
+}
+
+function applyCanvasZoomLayout(anchorClientX = null, anchorClientY = null) {
+    const dims = getCanvasDimensions();
+    const previewScale = getPreviewScale(dims);
+    const displayWidth = dims.width * previewScale;
+    const displayHeight = dims.height * previewScale;
+
+    // Anchor point in viewport (cursor for pinch/Ctrl+wheel, center for slider/buttons)
+    let anchorViewportX = 0;
+    let anchorViewportY = 0;
+    let contentRatioX = 0.5;
+    let contentRatioY = 0.5;
+
+    if (canvasViewport) {
+        const rect = canvasViewport.getBoundingClientRect();
+        anchorViewportX = anchorClientX !== null ? (anchorClientX - rect.left) : rect.width / 2;
+        anchorViewportY = anchorClientY !== null ? (anchorClientY - rect.top) : rect.height / 2;
+
+        if (canvasViewport.scrollWidth > 0 && canvasViewport.scrollHeight > 0) {
+            contentRatioX = (canvasViewport.scrollLeft + anchorViewportX) / canvasViewport.scrollWidth;
+            contentRatioY = (canvasViewport.scrollTop + anchorViewportY) / canvasViewport.scrollHeight;
+        }
+    }
+
+    // Update artboard gap and canvas display dimensions without re-rendering
+    if (artboardStrip) {
+        artboardStrip.style.setProperty('--artboard-gap', getArtboardGap() + 'px');
+    }
+
+    canvas.style.width = displayWidth + 'px';
+    canvas.style.height = displayHeight + 'px';
+
+    if (artboardStrip) {
+        artboardStrip.querySelectorAll('.artboard-canvas').forEach((c) => {
+            c.style.width = displayWidth + 'px';
+            c.style.height = displayHeight + 'px';
+        });
+    }
+
+    // Keep the focal point pinned under cursor/center
+    if (canvasViewport) {
+        canvasViewport.scrollLeft = contentRatioX * canvasViewport.scrollWidth - anchorViewportX;
+        canvasViewport.scrollTop = contentRatioY * canvasViewport.scrollHeight - anchorViewportY;
+    }
+}
+
+function setCanvasZoom(newZoom, anchorClientX = null, anchorClientY = null) {
+    const clamped = Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, Math.round(newZoom * 100) / 100));
+    if (clamped === canvasZoom) {
+        updateZoomUI();
+        return;
+    }
+    canvasZoom = clamped;
+    updateZoomUI();
+    applyCanvasZoomLayout(anchorClientX, anchorClientY);
+}
+
+function stepCanvasZoom(direction) {
+    const currentPct = Math.round(canvasZoom * 100);
+    const stepPct = Math.round(CANVAS_ZOOM_STEP * 100);
+    let nextPct;
+    if (direction > 0) {
+        nextPct = Math.floor(currentPct / stepPct) * stepPct + stepPct;
+    } else {
+        nextPct = Math.ceil(currentPct / stepPct) * stepPct - stepPct;
+    }
+    setCanvasZoom(nextPct / 100);
+}
+
+function scrollArtboardIntoView(index, smooth = true) {
+    if (!canvasViewport || !artboardStrip) return;
+    const target = artboardStrip.querySelector(`.artboard[data-index="${index}"]`);
+    if (!target) return;
+
+    const vpRect = canvasViewport.getBoundingClientRect();
+    const elRect = target.getBoundingClientRect();
+    const targetLeft = canvasViewport.scrollLeft + (elRect.left - vpRect.left) - (vpRect.width - elRect.width) / 2;
+    const targetTop = canvasViewport.scrollTop + (elRect.top - vpRect.top) - (vpRect.height - elRect.height) / 2;
+
+    canvasViewport.scrollTo({
+        left: Math.max(0, targetLeft),
+        top: Math.max(0, targetTop),
+        behavior: smooth ? 'smooth' : 'auto'
+    });
+}
+
+function fitAllArtboards() {
+    if (!canvasViewport || state.screenshots.length === 0) {
+        setCanvasZoom(1);
+        return;
+    }
+
+    const dims = getCanvasDimensions();
+    const maxPreviewWidth = 400;
+    const maxPreviewHeight = 700;
+    const baseScale = Math.min(maxPreviewWidth / dims.width, maxPreviewHeight / dims.height);
+    const baseW = dims.width * baseScale;
+    const baseH = dims.height * baseScale;
+    const count = state.screenshots.length;
+
+    const availW = Math.max(200, canvasViewport.clientWidth - 96);
+    const availH = Math.max(200, canvasViewport.clientHeight - 120);
+
+    const totalBaseW = count * baseW + Math.max(0, count - 1) * 28;
+    const fitZoom = Math.min(availW / totalBaseW, availH / (baseH + 30), 1);
+
+    setCanvasZoom(fitZoom);
+
+    // Center the whole strip in the viewport
+    requestAnimationFrame(() => {
+        if (!canvasViewport || !artboardStrip) return;
+        const vpRect = canvasViewport.getBoundingClientRect();
+        const stripRect = artboardStrip.getBoundingClientRect();
+        const left = canvasViewport.scrollLeft + (stripRect.left - vpRect.left) - (vpRect.width - stripRect.width) / 2;
+        const top = canvasViewport.scrollTop + (stripRect.top - vpRect.top) - (vpRect.height - stripRect.height) / 2;
+        canvasViewport.scrollTo({
+            left: Math.max(0, left),
+            top: Math.max(0, top),
+            behavior: 'smooth'
+        });
+    });
+}
+
+function selectArtboard(newIndex, options = {}) {
+    const { scrollIntoView = false } = options;
+    if (newIndex < 0 || newIndex >= state.screenshots.length) return;
+
+    // Handle transfer mode click on canvas too
+    if (state.transferTarget !== null) {
+        if (newIndex !== state.transferTarget) {
+            transferStyle(newIndex, state.transferTarget);
+        }
+        return;
+    }
+
+    if (newIndex === state.selectedIndex) {
+        if (scrollIntoView) scrollArtboardIntoView(newIndex, true);
+        return;
+    }
+
+    // Snapshot the previously selected canvas onto its inactive artboard canvas for zero-flicker switch
+    const prevIndex = state.selectedIndex;
+    if (artboardStrip && prevIndex >= 0 && prevIndex < state.screenshots.length) {
+        const prevArtboard = artboardStrip.querySelector(`.artboard[data-index="${prevIndex}"]`);
+        if (prevArtboard) {
+            const prevFrame = prevArtboard.querySelector('.artboard-frame');
+            let prevCanvas = prevFrame?.querySelector('.artboard-canvas');
+            if (!prevCanvas && prevFrame) {
+                prevCanvas = document.createElement('canvas');
+                prevCanvas.className = 'artboard-canvas';
+                prevFrame.appendChild(prevCanvas);
+            }
+            if (prevCanvas && canvas.width > 0 && canvas.height > 0) {
+                prevCanvas.width = canvas.width;
+                prevCanvas.height = canvas.height;
+                prevCanvas.style.width = canvas.style.width;
+                prevCanvas.style.height = canvas.style.height;
+                prevCanvas.getContext('2d').drawImage(canvas, 0, 0);
+                prevCanvas.dataset.rendered = 'true';
+            }
+        }
+    }
+
+    state.selectedIndex = newIndex;
+    updateScreenshotList();
+    syncUIWithState();
+    updateGradientStopsUI();
+
+    const ss = getScreenshotSettings();
+    if (ss.use3D && typeof updateScreenTexture === 'function') {
+        updateScreenTexture();
+    }
+
+    updateCanvas();
+
+    if (scrollIntoView) {
+        scrollArtboardIntoView(newIndex, true);
+    }
+}
+
+function setupZoomControls() {
+    const slider = document.getElementById('canvas-zoom-slider');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const zoomInBtn = document.getElementById('zoom-in-btn');
+    const resetBtn = document.getElementById('zoom-reset-btn');
+    const fitBtn = document.getElementById('zoom-fit-btn');
+
+    if (slider) {
+        slider.addEventListener('input', (e) => {
+            let pct = parseInt(e.target.value, 10);
+            // Magnetic snap to 100% like Word/Excel
+            if (Math.abs(pct - 100) <= 3) {
+                pct = 100;
+                slider.value = 100;
+            }
+            setCanvasZoom(pct / 100);
+        });
+    }
+
+    if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => stepCanvasZoom(-1));
+    }
+
+    if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => stepCanvasZoom(1));
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            setCanvasZoom(1);
+            if (state.screenshots.length > 0) {
+                scrollArtboardIntoView(state.selectedIndex, true);
+            }
+        });
+    }
+
+    if (fitBtn) {
+        fitBtn.addEventListener('click', () => fitAllArtboards());
+    }
+
+    // Smooth cursor-centered pinch-to-zoom (trackpad) and Ctrl/Cmd + wheel
+    if (canvasArea) {
+        canvasArea.addEventListener('wheel', (e) => {
+            if (!e.ctrlKey && !e.metaKey) return;
+            e.preventDefault();
+            const factor = Math.exp(-e.deltaY * 0.008);
+            setCanvasZoom(canvasZoom * factor, e.clientX, e.clientY);
+        }, { passive: false });
+    }
+
+    // Hand-tool panning (Space+drag, middle-mouse drag, or dragging empty workspace background)
+    if (canvasViewport) {
+        canvasViewport.addEventListener('mousedown', (e) => {
+            const isMiddleButton = e.button === 1;
+            const isLeftOnBackground = e.button === 0 && !e.target.closest('.artboard-frame') && !e.target.closest('.artboard-label') && !e.target.closest('#canvas-wrapper');
+            const isSpacePan = e.button === 0 && isSpacePressed;
+
+            if (!isMiddleButton && !isLeftOnBackground && !isSpacePan) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+            isPanningWorkspace = true;
+            panStartX = e.clientX;
+            panStartY = e.clientY;
+            panStartScrollLeft = canvasViewport.scrollLeft;
+            panStartScrollTop = canvasViewport.scrollTop;
+            canvasViewport.classList.add('panning');
+        }, { capture: true });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isPanningWorkspace) return;
+            const dx = e.clientX - panStartX;
+            const dy = e.clientY - panStartY;
+            canvasViewport.scrollLeft = panStartScrollLeft - dx;
+            canvasViewport.scrollTop = panStartScrollTop - dy;
+        });
+
+        const endPan = () => {
+            if (!isPanningWorkspace) return;
+            isPanningWorkspace = false;
+            canvasViewport.classList.remove('panning');
+        };
+        window.addEventListener('mouseup', endPan);
+        window.addEventListener('blur', () => {
+            endPan();
+            isSpacePressed = false;
+            canvasViewport.classList.remove('pan-ready');
+        });
+    }
+
+    // Spacebar hand-tool & Cmd/Ctrl zoom shortcuts
+    document.addEventListener('keydown', (e) => {
+        const tag = e.target?.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+
+        if (e.code === 'Space' && !isTyping && !e.repeat) {
+            e.preventDefault();
+            isSpacePressed = true;
+            if (canvasViewport) canvasViewport.classList.add('pan-ready');
+            return;
+        }
+
+        if (!e.ctrlKey && !e.metaKey) return;
+        if (e.key === '=' || e.key === '+') {
+            e.preventDefault();
+            stepCanvasZoom(1);
+        } else if (e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            stepCanvasZoom(-1);
+        } else if (e.key === '0') {
+            e.preventDefault();
+            setCanvasZoom(1);
+            if (state.screenshots.length > 0) {
+                scrollArtboardIntoView(state.selectedIndex, true);
+            }
+        } else if (e.key === '1') {
+            e.preventDefault();
+            fitAllArtboards();
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+            isSpacePressed = false;
+            if (canvasViewport) canvasViewport.classList.remove('pan-ready');
+        }
+    });
+
+    updateZoomUI();
+}
 let suppressSwitchModelUpdate = false;  // Flag to suppress updateCanvas from switchPhoneModel
 const fileInput = document.getElementById('file-input');
 const screenshotList = document.getElementById('screenshot-list');
@@ -1700,6 +2012,8 @@ async function switchProject(projectId) {
 
     currentProjectId = projectId;
     saveProjectsMeta();
+    hasCenteredInitialArtboard = false;
+    invalidateArtboards();
 
     // Reset and load new project
     resetStateToDefaults();
@@ -2349,6 +2663,9 @@ function syncUIWithState() {
 }
 
 function setupEventListeners() {
+    // Canvas zoom controls (Word/Excel-style slider)
+    setupZoomControls();
+
     // Collapsible toggle rows
     document.querySelectorAll('.toggle-row.collapsible').forEach(row => {
         row.addEventListener('click', (e) => {
@@ -5206,18 +5523,8 @@ function updateScreenshotList() {
                 return;
             }
 
-            // Normal selection
-            state.selectedIndex = index;
-            updateScreenshotList();
-            // Sync all UI with current screenshot's settings
-            syncUIWithState();
-            updateGradientStopsUI();
-            // Update 3D texture if in 3D mode
-            const ss = getScreenshotSettings();
-            if (ss.use3D && typeof updateScreenTexture === 'function') {
-                updateScreenTexture();
-            }
-            updateCanvas();
+            // Normal selection — select and smoothly scroll artboard into view
+            selectArtboard(index, { scrollIntoView: true });
         });
 
         // Menu button handler
@@ -5366,6 +5673,7 @@ function transferStyle(sourceIndex, targetIndex) {
 
     // Reset transfer mode
     state.transferTarget = null;
+    invalidateArtboards();
 
     // Update UI
     updateScreenshotList();
@@ -5384,6 +5692,7 @@ function showApplyStyleModal(sourceIndex) {
 
 function applyStyleToAll() {
     if (applyStyleSourceIndex === null) return;
+    invalidateArtboards();
 
     const source = state.screenshots[applyStyleSourceIndex];
     if (!source) {
@@ -5545,10 +5854,8 @@ function updateCanvas() {
     canvas.width = dims.width;
     canvas.height = dims.height;
 
-    // Scale for preview
-    const maxPreviewWidth = 400;
-    const maxPreviewHeight = 700;
-    const scale = Math.min(maxPreviewWidth / dims.width, maxPreviewHeight / dims.height);
+    // Scale for preview (respects canvas zoom level)
+    const scale = getPreviewScale(dims);
     canvas.style.width = (dims.width * scale) + 'px';
     canvas.style.height = (dims.height * scale) + 'px';
 
@@ -5582,195 +5889,128 @@ function updateCanvas() {
     // Draw text
     drawText();
 
-    // Update side previews
+    // Update workspace artboards
     updateSidePreviews();
 }
 
 function updateSidePreviews() {
-    const dims = getCanvasDimensions();
-    // Same scale as main preview
-    const maxPreviewWidth = 400;
-    const maxPreviewHeight = 700;
-    const previewScale = Math.min(maxPreviewWidth / dims.width, maxPreviewHeight / dims.height);
+    if (!artboardStrip || !workspaceBoard) return;
 
-    // Initialize Three.js if any screenshot uses 3D mode (needed for side previews)
+    const dims = getCanvasDimensions();
+    const previewScale = getPreviewScale(dims);
+    const displayWidth = dims.width * previewScale;
+    const displayHeight = dims.height * previewScale;
+
+    artboardStrip.style.setProperty('--artboard-gap', getArtboardGap() + 'px');
+
+    // Empty state: show only #canvas-wrapper centered in the workspace
+    if (state.screenshots.length === 0) {
+        workspaceBoard.classList.add('is-empty');
+        hasCenteredInitialArtboard = false;
+        artboardWorkspaceKey = '';
+        if (canvasWrapper.parentElement !== artboardStrip) {
+            artboardStrip.appendChild(canvasWrapper);
+        }
+        artboardStrip.querySelectorAll('.artboard').forEach((el) => el.remove());
+        return;
+    }
+
+    workspaceBoard.classList.remove('is-empty');
+
+    // Initialize Three.js if any screenshot uses 3D mode
     const any3D = state.screenshots.some(s => s.screenshot?.use3D);
     if (any3D && typeof showThreeJS === 'function') {
         showThreeJS(true);
+    }
 
-        // Preload phone models for adjacent screenshots to prevent flicker
-        if (typeof loadCachedPhoneModel === 'function') {
-            const adjacentIndices = [state.selectedIndex - 1, state.selectedIndex + 1]
-                .filter(i => i >= 0 && i < state.screenshots.length);
-            adjacentIndices.forEach(i => {
-                const ss = state.screenshots[i]?.screenshot;
-                if (ss?.use3D && ss?.device3D) {
-                    loadCachedPhoneModel(ss.device3D);
+    const screenshotIds = state.screenshots.map((s, idx) => s.id ?? idx).join(',');
+    const nextWorkspaceKey = `${screenshotIds}|${dims.width}x${dims.height}|${state.currentLanguage}|${state.text?.useGlobal ? 'g' : 'p'}`;
+    const structureChanged = nextWorkspaceKey !== artboardWorkspaceKey;
+
+    const existingArtboards = Array.from(artboardStrip.querySelectorAll('.artboard'));
+    const countMismatch = existingArtboards.length !== state.screenshots.length;
+
+    // Rebuild artboard slots if screenshot list changed
+    if (countMismatch || structureChanged) {
+        // Keep #canvas-wrapper safely detached during rebuild so it is never lost
+        if (canvasWrapper.parentElement) {
+            canvasWrapper.parentElement.removeChild(canvasWrapper);
+        }
+        artboardStrip.innerHTML = '';
+
+        state.screenshots.forEach((ss, idx) => {
+            const artboard = document.createElement('div');
+            artboard.className = 'artboard';
+            artboard.dataset.index = idx;
+
+            const label = document.createElement('div');
+            label.className = 'artboard-label';
+            const displayName = ss.name ? `${idx + 1} · ${ss.name}` : `Screen ${idx + 1}`;
+            label.textContent = displayName;
+            label.title = displayName;
+            label.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectArtboard(idx, { scrollIntoView: false });
+            });
+
+            const frame = document.createElement('div');
+            frame.className = 'artboard-frame';
+            frame.addEventListener('click', (e) => {
+                if (isPanningWorkspace || isSpacePressed) return;
+                if (idx !== state.selectedIndex) {
+                    e.stopPropagation();
+                    selectArtboard(idx, { scrollIntoView: false });
                 }
             });
-        }
+
+            const inactiveCanvas = document.createElement('canvas');
+            inactiveCanvas.className = 'artboard-canvas';
+            inactiveCanvas.style.width = displayWidth + 'px';
+            inactiveCanvas.style.height = displayHeight + 'px';
+            frame.appendChild(inactiveCanvas);
+
+            artboard.appendChild(label);
+            artboard.appendChild(frame);
+            artboardStrip.appendChild(artboard);
+        });
+
+        artboardWorkspaceKey = nextWorkspaceKey;
     }
 
-    // Calculate main canvas display width and position side previews with 10px gap
-    const mainCanvasWidth = dims.width * previewScale;
-    const gap = 10;
-    const sideOffset = mainCanvasWidth / 2 + gap;
-    const farSideOffset = sideOffset + mainCanvasWidth + gap;
+    // Place #canvas-wrapper inside the selected artboard and render any unrendered inactive artboards
+    const artboards = artboardStrip.querySelectorAll('.artboard');
+    artboards.forEach((artboard, idx) => {
+        const frame = artboard.querySelector('.artboard-frame');
+        const inactiveCanvas = frame.querySelector('.artboard-canvas');
 
-    // Previous screenshot (left, index - 1)
-    const prevIndex = state.selectedIndex - 1;
-    if (prevIndex >= 0 && state.screenshots.length > 1) {
-        sidePreviewLeft.classList.remove('hidden');
-        sidePreviewLeft.style.right = `calc(50% + ${sideOffset}px)`;
-        // Skip render if already pre-rendered during slide transition
-        if (!skipSidePreviewRender) {
-            renderScreenshotToCanvas(prevIndex, canvasLeft, ctxLeft, dims, previewScale);
-        }
-        // Click to select previous with animation
-        sidePreviewLeft.onclick = () => {
-            if (isSliding) return;
-            slideToScreenshot(prevIndex, 'left');
-        };
-    } else {
-        sidePreviewLeft.classList.add('hidden');
-    }
-
-    // Far previous screenshot (far left, index - 2)
-    const farPrevIndex = state.selectedIndex - 2;
-    if (farPrevIndex >= 0 && state.screenshots.length > 2) {
-        sidePreviewFarLeft.classList.remove('hidden');
-        sidePreviewFarLeft.style.right = `calc(50% + ${farSideOffset}px)`;
-        renderScreenshotToCanvas(farPrevIndex, canvasFarLeft, ctxFarLeft, dims, previewScale);
-    } else {
-        sidePreviewFarLeft.classList.add('hidden');
-    }
-
-    // Next screenshot (right, index + 1)
-    const nextIndex = state.selectedIndex + 1;
-    if (nextIndex < state.screenshots.length && state.screenshots.length > 1) {
-        sidePreviewRight.classList.remove('hidden');
-        sidePreviewRight.style.left = `calc(50% + ${sideOffset}px)`;
-        // Skip render if already pre-rendered during slide transition
-        if (!skipSidePreviewRender) {
-            renderScreenshotToCanvas(nextIndex, canvasRight, ctxRight, dims, previewScale);
-        }
-        // Click to select next with animation
-        sidePreviewRight.onclick = () => {
-            if (isSliding) return;
-            slideToScreenshot(nextIndex, 'right');
-        };
-    } else {
-        sidePreviewRight.classList.add('hidden');
-    }
-
-    // Far next screenshot (far right, index + 2)
-    const farNextIndex = state.selectedIndex + 2;
-    if (farNextIndex < state.screenshots.length && state.screenshots.length > 2) {
-        sidePreviewFarRight.classList.remove('hidden');
-        sidePreviewFarRight.style.left = `calc(50% + ${farSideOffset}px)`;
-        renderScreenshotToCanvas(farNextIndex, canvasFarRight, ctxFarRight, dims, previewScale);
-    } else {
-        sidePreviewFarRight.classList.add('hidden');
-    }
-}
-
-function slideToScreenshot(newIndex, direction) {
-    isSliding = true;
-    previewStrip.classList.add('sliding');
-
-    const dims = getCanvasDimensions();
-    const maxPreviewWidth = 400;
-    const maxPreviewHeight = 700;
-    const previewScale = Math.min(maxPreviewWidth / dims.width, maxPreviewHeight / dims.height);
-    const slideDistance = dims.width * previewScale + 10; // canvas width + gap
-
-    const newPrevIndex = newIndex - 1;
-    const newNextIndex = newIndex + 1;
-
-    // Collect model loading promises for new active AND adjacent screenshots
-    const modelPromises = [];
-    [newIndex, newPrevIndex, newNextIndex].forEach(index => {
-        if (index >= 0 && index < state.screenshots.length) {
-            const ss = state.screenshots[index]?.screenshot;
-            if (ss?.use3D && ss?.device3D && typeof loadCachedPhoneModel === 'function') {
-                modelPromises.push(loadCachedPhoneModel(ss.device3D).catch(() => null));
+        if (idx === state.selectedIndex) {
+            artboard.classList.add('selected');
+            if (inactiveCanvas) inactiveCanvas.style.display = 'none';
+            if (canvasWrapper.parentElement !== frame) {
+                frame.appendChild(canvasWrapper);
+            }
+        } else {
+            artboard.classList.remove('selected');
+            if (inactiveCanvas) {
+                inactiveCanvas.style.display = 'block';
+                inactiveCanvas.style.width = displayWidth + 'px';
+                inactiveCanvas.style.height = displayHeight + 'px';
+                if (!inactiveCanvas.dataset.rendered || structureChanged) {
+                    const inactiveCtx = inactiveCanvas.getContext('2d');
+                    renderScreenshotToCanvas(idx, inactiveCanvas, inactiveCtx, dims, previewScale);
+                    inactiveCanvas.dataset.rendered = 'true';
+                }
             }
         }
     });
 
-    // Start loading models immediately (in parallel with animation)
-    const modelsReady = modelPromises.length > 0 ? Promise.all(modelPromises) : Promise.resolve();
-
-    // Slide the strip in the opposite direction of the click
-    if (direction === 'right') {
-        previewStrip.style.transform = `translateX(-${slideDistance}px)`;
-    } else {
-        previewStrip.style.transform = `translateX(${slideDistance}px)`;
-    }
-
-    // Wait for BOTH animation AND models to be ready
-    const animationDone = new Promise(resolve => setTimeout(resolve, 300));
-    Promise.all([animationDone, modelsReady]).then(() => {
-        // Pre-render new side previews to temporary canvases NOW (models are loaded)
-        const tempCanvases = [];
-
-        const prerenderToTemp = (index, targetCanvas) => {
-            if (index < 0 || index >= state.screenshots.length) return null;
-            const tempCanvas = document.createElement('canvas');
-            const tempCtx = tempCanvas.getContext('2d');
-            renderScreenshotToCanvas(index, tempCanvas, tempCtx, dims, previewScale);
-            return { tempCanvas, targetCanvas };
-        };
-
-        const leftPrerender = prerenderToTemp(newPrevIndex, canvasLeft);
-        const rightPrerender = prerenderToTemp(newNextIndex, canvasRight);
-        if (leftPrerender) tempCanvases.push(leftPrerender);
-        if (rightPrerender) tempCanvases.push(rightPrerender);
-
-        // Disable transition temporarily for instant reset
-        previewStrip.style.transition = 'none';
-        previewStrip.style.transform = 'translateX(0)';
-
-        // Suppress updateCanvas calls from switchPhoneModel during sync
-        window.suppressSwitchModelUpdate = true;
-
-        // Update state
-        state.selectedIndex = newIndex;
-        updateScreenshotList();
-        syncUIWithState();
-        updateGradientStopsUI();
-
-        // Copy pre-rendered canvases to actual canvases BEFORE updateCanvas
-        // This prevents flicker by having content ready before the swap
-        tempCanvases.forEach(({ tempCanvas, targetCanvas }) => {
-            targetCanvas.width = tempCanvas.width;
-            targetCanvas.height = tempCanvas.height;
-            targetCanvas.style.width = tempCanvas.style.width;
-            targetCanvas.style.height = tempCanvas.style.height;
-            const targetCtx = targetCanvas.getContext('2d');
-            targetCtx.drawImage(tempCanvas, 0, 0);
-        });
-
-        // Skip side preview re-render since we already pre-rendered them
-        skipSidePreviewRender = true;
-
-        // Now do a full updateCanvas for main preview, far sides, etc.
-        // Side previews won't flicker because we already drew to them
-        updateCanvas();
-
-        // Reset flags
-        skipSidePreviewRender = false;
-        window.suppressSwitchModelUpdate = false;
-
-        // Re-enable transition after a frame
+    // Center the selected artboard on initial load / project switch
+    if (!hasCenteredInitialArtboard) {
+        hasCenteredInitialArtboard = true;
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                previewStrip.style.transition = '';
-                previewStrip.classList.remove('sliding');
-                isSliding = false;
-            });
+            scrollArtboardIntoView(state.selectedIndex, false);
         });
-    });
+    }
 }
 
 function renderScreenshotToCanvas(index, targetCanvas, targetCtx, dims, previewScale) {

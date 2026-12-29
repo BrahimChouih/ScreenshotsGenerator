@@ -1,5 +1,4 @@
 {
-  "0": "app.js",
   "1": "updateCanvas",
   "2": "build",
   "3": "setupEventListeners",
@@ -15,7 +14,6 @@
   "13": "Canvas Rendering Pipeline Architecture",
   "14": "llm.js",
   "15": "dependencies",
-  "16": "translateAllText",
   "17": "Graphify Query Rule",
   "18": "Main App HTML Shell",
   "19": "CLAUDE.md",
@@ -34,9 +32,7 @@
   "32": "speckit.plan.md",
   "33": "Task Generation Rules",
   "34": "getScreenshotSettings",
-  "35": "renderFontList",
   "36": "speckit.checklist.md",
-  "37": "exportAll",
   "38": "speckit.clarify.md",
   "39": "speckit.constitution.md",
   "40": "speckit.implement.md",
