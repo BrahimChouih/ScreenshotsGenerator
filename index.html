@@ -1053,18 +1053,59 @@
                             <span class="control-label" style="margin-bottom: 0;">Elements &amp; Shapes</span>
                             <span class="elements-count" id="elements-count"></span>
                         </div>
-                        <div class="elements-search-wrapper">
-                            <svg class="elements-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <input type="text" id="elements-search-input" class="elements-search-input" placeholder="Search flashes, arrows, badges..." aria-label="Search elements">
+
+                        <div class="elements-source-tabs" id="elements-source-tabs" role="toolbar" aria-label="Element sources">
+                            <button type="button" class="elements-source-tab" data-source="library" aria-pressed="true">Library</button>
+                            <button type="button" class="elements-source-tab" data-source="online" aria-pressed="false">Online 200k+</button>
+                            <button type="button" class="elements-source-tab" data-source="import" aria-pressed="false">Import SVG</button>
                         </div>
-                        <div class="elements-categories" id="elements-categories" role="toolbar" aria-label="Element categories">
-                            <!-- Category pills populated by JS -->
+
+                        <!-- Built-in Library Panel -->
+                        <div id="elements-panel-library">
+                            <div class="elements-search-wrapper">
+                                <svg class="elements-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="text" id="elements-search-input" class="elements-search-input" placeholder="Search flashes, arrows, badges..." aria-label="Search built-in elements">
+                            </div>
+                            <div class="elements-categories" id="elements-categories" role="toolbar" aria-label="Element categories">
+                                <!-- Category pills populated by JS -->
+                            </div>
+                            <div class="elements-grid" id="elements-grid" role="list" aria-label="Predefined elements">
+                                <!-- Elements populated by JS -->
+                            </div>
                         </div>
-                        <div class="elements-grid" id="elements-grid" role="list" aria-label="Predefined elements">
-                            <!-- Elements populated by JS -->
+
+                        <!-- Online Iconify Search Panel -->
+                        <div id="elements-panel-online" style="display: none;">
+                            <div class="elements-search-wrapper">
+                                <svg class="elements-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="text" id="online-elements-search-input" class="elements-search-input" placeholder="Search 200,000+ SVG icons (e.g. flash, fire, arrow)..." aria-label="Search online SVG elements">
+                            </div>
+                            <div class="elements-categories" id="online-elements-suggestions" role="toolbar" aria-label="Suggested online searches">
+                                <!-- Suggested query pills populated by JS -->
+                            </div>
+                            <div class="elements-grid" id="online-elements-grid" role="list" aria-label="Online elements">
+                                <!-- Online SVG icons populated by JS -->
+                            </div>
+                            <div class="online-elements-attribution">Powered by Iconify · Embedded offline as inline SVG</div>
+                        </div>
+
+                        <!-- SVG Import Panel -->
+                        <div id="elements-panel-import" style="display: none;">
+                            <div class="bg-image-upload svg-import-dropzone" id="svg-file-upload-btn" role="button" tabindex="0" aria-label="Upload SVG file">
+                                <p>Click to upload <strong>.svg</strong> file(s)</p>
+                            </div>
+                            <input type="file" id="svg-file-input" accept=".svg,image/svg+xml" multiple hidden>
+                            <label class="control-label" for="svg-paste-input" style="margin-top: 10px;">Or paste SVG code</label>
+                            <textarea id="svg-paste-input" class="svg-paste-input" rows="4" placeholder='<svg viewBox="0 0 100 100">...</svg>'></textarea>
+                            <button type="button" class="add-overlay-btn svg-paste-submit-btn" id="svg-paste-add-btn">
+                                Add Custom SVG
+                            </button>
                         </div>
                     </div>
 
@@ -1093,7 +1134,14 @@
                         </div>
 
                         <div id="overlay-shape-controls" style="display: none;">
-                            <div class="control-group">
+                            <div class="control-group" id="overlay-custom-color-toggle-group" style="display: none;">
+                                <div class="toggle-row">
+                                    <span class="toggle-label">Recolor SVG</span>
+                                    <div class="toggle active" id="overlay-use-custom-color-toggle"></div>
+                                </div>
+                            </div>
+
+                            <div class="control-group" id="overlay-fill-color-group">
                                 <label class="control-label">Fill Color</label>
                                 <div class="element-color-swatches" id="overlay-color-swatches">
                                     <!-- Quick swatches populated by JS -->
@@ -1104,19 +1152,21 @@
                                 </div>
                             </div>
 
-                            <div class="control-group">
-                                <label class="control-label">Outline Color</label>
-                                <div class="color-input-wrapper">
-                                    <input type="color" id="overlay-stroke-color" value="#FFFFFF">
-                                    <input type="text" id="overlay-stroke-color-hex" value="#FFFFFF">
+                            <div id="overlay-stroke-controls">
+                                <div class="control-group">
+                                    <label class="control-label">Outline Color</label>
+                                    <div class="color-input-wrapper">
+                                        <input type="color" id="overlay-stroke-color" value="#FFFFFF">
+                                        <input type="text" id="overlay-stroke-color-hex" value="#FFFFFF">
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="control-group">
-                                <label class="control-label">Outline Width</label>
-                                <div class="control-row">
-                                    <input type="range" id="overlay-stroke-width" min="0" max="12" value="0">
-                                    <span class="range-value" id="overlay-stroke-width-value">0px</span>
+                                <div class="control-group">
+                                    <label class="control-label">Outline Width</label>
+                                    <div class="control-row">
+                                        <input type="range" id="overlay-stroke-width" min="0" max="12" value="0">
+                                        <span class="range-value" id="overlay-stroke-width-value">0px</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>

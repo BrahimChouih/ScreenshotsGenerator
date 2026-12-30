@@ -399,6 +399,26 @@ def normalize_text_block(
     return txt
 
 
+def fetch_iconify_svg(icon_id: str) -> str:
+    """Fetch an SVG from Iconify API (e.g. 'mdi:flash') for inline embedding."""
+    import urllib.parse
+    import urllib.request
+
+    if ":" not in icon_id:
+        raise ValueError(f"Invalid Iconify id {icon_id!r}; expected 'prefix:name' (e.g., 'mdi:flash').")
+    prefix, name = icon_id.split(":", 1)
+    url = (
+        "https://api.iconify.design/"
+        f"{urllib.parse.quote(prefix)}/{urllib.parse.quote(name)}.svg"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "yuzu.shot-build-project/1.0"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        raw = resp.read().decode("utf-8", errors="replace").strip()
+    if "<svg" not in raw:
+        raise ValueError(f"Iconify returned non-SVG content for {icon_id!r}")
+    return raw
+
+
 def build_overlays(
     raw_overlays: List[Dict[str, Any]],
     base_dir: Path,
@@ -408,8 +428,58 @@ def build_overlays(
     for idx, item in enumerate(raw_overlays):
         ol = deep_merge(DEFAULT_OVERLAY, item)
         is_transparent_art = False
+        is_vector = False
 
-        if isinstance(item.get("arrow"), dict):
+        if item.get("type") == "shape" or item.get("shapeId"):
+            # Built-in vector shape from elements-library.js
+            is_vector = True
+            ol["type"] = "shape"
+            ol["shapeId"] = str(item.get("shapeId") or "lightning-flash")
+            ol.setdefault("name", ol["shapeId"])
+            ol.setdefault("fillColor", "#FFFFFF")
+            ol.setdefault("strokeColor", "#FFFFFF")
+            ol.setdefault("strokeWidth", 0)
+            ol.setdefault("opacity", 100)
+            ol.setdefault("flipX", False)
+            ol.setdefault("flipY", False)
+            ol["cornerRadius"] = 0
+            if "shadow" not in item or "enabled" not in (item.get("shadow") or {}):
+                ol["shadow"]["enabled"] = False
+            ol.pop("imageSrc", None)
+        elif (
+            item.get("type") == "svg"
+            or item.get("svgContent")
+            or item.get("svgFile")
+            or item.get("iconify")
+        ):
+            # Self-contained inline SVG overlay (custom SVG, local .svg file, or fetched Iconify icon)
+            is_vector = True
+            ol["type"] = "svg"
+            if item.get("svgFile"):
+                svg_path = resolve_path(str(item["svgFile"]), base_dir)
+                svg_text = svg_path.read_text(encoding="utf-8").strip()
+                ol["svgContent"] = svg_text
+                ol.setdefault("name", svg_path.stem)
+            elif item.get("iconify"):
+                icon_id = str(item["iconify"]).strip()
+                ol["svgContent"] = fetch_iconify_svg(icon_id)
+                short_name = icon_id.split(":", 1)[1] if ":" in icon_id else icon_id
+                ol.setdefault("name", short_name)
+                ol.setdefault("useCustomColor", True)
+            else:
+                ol["svgContent"] = str(item.get("svgContent") or "").strip()
+                ol.setdefault("name", f"custom-svg-{idx + 1}")
+
+            ol.setdefault("useCustomColor", True if "currentColor" in ol["svgContent"] else False)
+            ol.setdefault("fillColor", "#FFFFFF")
+            ol.setdefault("opacity", 100)
+            ol.setdefault("flipX", False)
+            ol.setdefault("flipY", False)
+            ol["cornerRadius"] = 0
+            if "shadow" not in item or "enabled" not in (item.get("shadow") or {}):
+                ol["shadow"]["enabled"] = False
+            ol.pop("imageSrc", None)
+        elif isinstance(item.get("arrow"), dict):
             # Programmatically rendered curved callout arrow overlay
             ol_name = str(item.get("name") or f"callout-arrow-{idx + 1}.png")
             encoded = render_curved_arrow_png(item["arrow"], ol_name)
@@ -443,14 +513,15 @@ def build_overlays(
             ol.setdefault("name", encoded["name"])
 
         # Strip helper-only keys so emitted overlay matches Screenshot Editor's native schema cleanly
-        for helper_key in ("image", "cropFrom", "cropBox", "arrow"):
+        for helper_key in ("image", "cropFrom", "cropBox", "arrow", "svgFile", "iconify"):
             ol.pop(helper_key, None)
 
         if is_transparent_art and ol.get("shadow", {}).get("enabled"):
             # Guard against Screenshot Editor's opaque-rect shadow bug on transparent overlays
             ol["shadow"]["enabled"] = False
 
-        ol.setdefault("name", f"overlay-{idx + 1}.png")
+        if not is_vector:
+            ol.setdefault("name", f"overlay-{idx + 1}.png")
         built.append(ol)
     return built
 

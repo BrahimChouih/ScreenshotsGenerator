@@ -290,6 +290,53 @@ function addShapeOverlay(shapeId) {
     updateCanvas();
 }
 
+function addSvgOverlay(rawSvgContent, name = 'Custom SVG', options = {}) {
+    const screenshot = getCurrentScreenshot();
+    if (!screenshot || typeof sanitizeSvgContent !== 'function') return false;
+
+    const cleanSvg = sanitizeSvgContent(rawSvgContent);
+    if (!cleanSvg) return false;
+
+    if (!screenshot.screenshot.overlays) {
+        screenshot.screenshot.overlays = [];
+    }
+
+    const defaultMonochrome = typeof isSvgMonochrome === 'function' ? isSvgMonochrome(cleanSvg) : true;
+    const useCustomColor = options.useCustomColor !== undefined ? Boolean(options.useCustomColor) : defaultMonochrome;
+
+    const newOverlay = {
+        type: 'svg',
+        name: name || 'Custom SVG',
+        svgContent: cleanSvg,
+        enabled: true,
+        useCustomColor: useCustomColor,
+        fillColor: options.fillColor || '#FFFFFF',
+        opacity: options.opacity !== undefined ? options.opacity : 100,
+        flipX: false,
+        flipY: false,
+        scale: options.scale || 24,
+        x: options.x !== undefined ? options.x : 50,
+        y: options.y !== undefined ? options.y : 35,
+        rotation: 0,
+        cornerRadius: 0,
+        shadow: {
+            enabled: false,
+            color: '#000000',
+            blur: 20,
+            opacity: 35,
+            x: 0,
+            y: 10
+        }
+    };
+
+    screenshot.screenshot.overlays.push(newOverlay);
+    state.selectedOverlayIndex = screenshot.screenshot.overlays.length - 1;
+    updateOverlaysList();
+    syncUIWithState();
+    updateCanvas();
+    return true;
+}
+
 function deleteOverlay(index) {
     const screenshot = getCurrentScreenshot();
     if (!screenshot) return;
@@ -333,10 +380,14 @@ function updateOverlaysList() {
         item.className = 'overlay-item' + (state.selectedOverlayIndex === index ? ' active' : '');
 
         const isShape = ol.type === 'shape' || Boolean(ol.shapeId);
+        const isSvg = ol.type === 'svg' || Boolean(ol.svgContent);
         let thumb = '';
 
         if (isShape && typeof getElementSvgString === 'function') {
             const svgMarkup = getElementSvgString(ol.shapeId, ol.fillColor, ol.strokeColor, ol.strokeWidth);
+            thumb = `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;padding:4px;">${svgMarkup}</div>`;
+        } else if (isSvg && typeof prepareCustomSvgString === 'function') {
+            const svgMarkup = prepareCustomSvgString(ol.svgContent, ol.fillColor, ol.useCustomColor !== false);
             thumb = `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;padding:4px;">${svgMarkup}</div>`;
         } else {
             // Recovery logic: if we have imageSrc but no proper image object, reload it
@@ -2155,12 +2206,24 @@ async function exportProjectAsFile() {
                 });
             }
 
+            const screenshotExport = JSON.parse(JSON.stringify(s.screenshot || state.defaults.screenshot));
+            if (screenshotExport.overlays) {
+                screenshotExport.overlays.forEach((ol, idx) => {
+                    const originalOl = (s.screenshot && s.screenshot.overlays) ? s.screenshot.overlays[idx] : null;
+                    if (originalOl && originalOl.image && originalOl.image.src) {
+                        ol.imageSrc = originalOl.image.src;
+                    }
+                    delete ol.image;
+                });
+            }
+            delete screenshotExport.overlay;
+
             return {
                 name: s.name,
                 deviceType: s.deviceType,
                 localizedImages: localizedImages,
                 background: s.background,
-                screenshot: s.screenshot,
+                screenshot: screenshotExport,
                 text: s.text,
                 overrides: s.overrides
             };
@@ -2641,15 +2704,27 @@ function syncUIWithState() {
     if (currentOverlay) {
         overlayControls.style.display = 'block';
         const isShape = currentOverlay.type === 'shape' || Boolean(currentOverlay.shapeId);
+        const isSvg = !isShape && (currentOverlay.type === 'svg' || Boolean(currentOverlay.svgContent));
+        const isVector = isShape || isSvg;
         const shapeControls = document.getElementById('overlay-shape-controls');
+        const customColorToggleGroup = document.getElementById('overlay-custom-color-toggle-group');
+        const customColorToggle = document.getElementById('overlay-use-custom-color-toggle');
+        const fillColorGroup = document.getElementById('overlay-fill-color-group');
+        const strokeControls = document.getElementById('overlay-stroke-controls');
         const photoGroup = document.getElementById('overlay-photo-group');
         const cornerRadiusGroup = document.getElementById('overlay-corner-radius-group');
 
-        if (shapeControls) shapeControls.style.display = isShape ? 'block' : 'none';
-        if (photoGroup) photoGroup.style.display = isShape ? 'none' : 'block';
-        if (cornerRadiusGroup) cornerRadiusGroup.style.display = isShape ? 'none' : 'block';
+        if (shapeControls) shapeControls.style.display = isVector ? 'block' : 'none';
+        if (customColorToggleGroup) customColorToggleGroup.style.display = isSvg ? 'block' : 'none';
+        if (strokeControls) strokeControls.style.display = isShape ? 'block' : 'none';
+        if (photoGroup) photoGroup.style.display = isVector ? 'none' : 'block';
+        if (cornerRadiusGroup) cornerRadiusGroup.style.display = isVector ? 'none' : 'block';
 
-        if (isShape) {
+        if (isVector) {
+            const useCustomColor = isSvg ? (currentOverlay.useCustomColor !== false) : true;
+            if (customColorToggle) customColorToggle.classList.toggle('active', useCustomColor);
+            if (fillColorGroup) fillColorGroup.style.display = useCustomColor ? 'block' : 'none';
+
             const fillColor = currentOverlay.fillColor || '#FFFFFF';
             const strokeColor = currentOverlay.strokeColor || '#FFFFFF';
             const strokeWidth = currentOverlay.strokeWidth || 0;
@@ -3531,6 +3606,14 @@ function setupEventListeners() {
     // Overlay & Elements settings
     initElementsPicker();
     document.getElementById('add-overlay-btn').addEventListener('click', addOverlay);
+
+    document.getElementById('overlay-use-custom-color-toggle').addEventListener('click', function () {
+        this.classList.toggle('active');
+        setOverlaySetting('useCustomColor', this.classList.contains('active'));
+        updateOverlaysList();
+        syncUIWithState();
+        updateCanvas();
+    });
 
     document.getElementById('overlay-fill-color').addEventListener('input', (e) => {
         setOverlaySetting('fillColor', e.target.value);
@@ -6212,14 +6295,32 @@ function renderScreenshotToCanvas(index, targetCanvas, targetCtx, dims, previewS
 function initElementsPicker() {
     if (typeof ELEMENTS_LIBRARY === 'undefined') return;
 
+    const sourceTabsEl = document.getElementById('elements-source-tabs');
+    const panelLibrary = document.getElementById('elements-panel-library');
+    const panelOnline = document.getElementById('elements-panel-online');
+    const panelImport = document.getElementById('elements-panel-import');
+
     const categoriesEl = document.getElementById('elements-categories');
     const gridEl = document.getElementById('elements-grid');
     const searchEl = document.getElementById('elements-search-input');
     const countEl = document.getElementById('elements-count');
     const swatchesEl = document.getElementById('overlay-color-swatches');
 
+    const onlineSearchEl = document.getElementById('online-elements-search-input');
+    const onlineSuggestionsEl = document.getElementById('online-elements-suggestions');
+    const onlineGridEl = document.getElementById('online-elements-grid');
+
+    const svgFileUploadBtn = document.getElementById('svg-file-upload-btn');
+    const svgFileInput = document.getElementById('svg-file-input');
+    const svgPasteInput = document.getElementById('svg-paste-input');
+    const svgPasteAddBtn = document.getElementById('svg-paste-add-btn');
+
+    let activeSource = 'library';
     let activeCategory = 'all';
     let searchQuery = '';
+    let onlineInitialized = false;
+    let onlineDebounceTimer = null;
+    let onlineSearchSeq = 0;
 
     // Populate quick color swatches
     if (swatchesEl && typeof ELEMENT_SWATCH_COLORS !== 'undefined') {
@@ -6256,7 +6357,7 @@ function initElementsPicker() {
                 (el.keywords && el.keywords.some(k => k.includes(q)));
         });
 
-        if (countEl) {
+        if (countEl && activeSource === 'library') {
             countEl.textContent = `${filtered.length} items`;
         }
 
@@ -6282,6 +6383,101 @@ function initElementsPicker() {
         });
     }
 
+    async function runOnlineSearch(query) {
+        if (!onlineGridEl || typeof searchOnlineElements !== 'function') return;
+        const q = (query || '').trim();
+        if (!q) {
+            onlineGridEl.innerHTML = '<div class="elements-empty">Type a keyword or pick a tag above</div>';
+            if (countEl && activeSource === 'online') countEl.textContent = '200k+ online';
+            return;
+        }
+
+        const seq = ++onlineSearchSeq;
+        onlineGridEl.innerHTML = '<div class="elements-empty">Searching Iconify...</div>';
+        if (countEl && activeSource === 'online') countEl.textContent = 'Searching...';
+
+        try {
+            const icons = await searchOnlineElements(q, 48);
+            if (seq !== onlineSearchSeq) return; // stale request
+
+            if (countEl && activeSource === 'online') {
+                countEl.textContent = `${icons.length} results`;
+            }
+
+            onlineGridEl.innerHTML = '';
+            if (icons.length === 0) {
+                onlineGridEl.innerHTML = '<div class="elements-empty">No online SVG icons found for that search</div>';
+                return;
+            }
+
+            icons.forEach(iconId => {
+                const shortName = iconId.includes(':') ? iconId.split(':')[1] : iconId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'element-tile';
+                btn.title = `Add ${iconId}`;
+                btn.setAttribute('aria-label', `Add online icon ${shortName}`);
+                btn.setAttribute('role', 'listitem');
+                btn.innerHTML = `
+                    <img src="${getOnlineElementPreviewUrl(iconId)}" alt="" loading="lazy">
+                    <span class="element-tile-label">${shortName}</span>
+                `;
+                btn.addEventListener('click', async () => {
+                    if (btn.classList.contains('is-loading')) return;
+                    btn.classList.add('is-loading');
+                    try {
+                        const svgContent = await fetchOnlineElementSvg(iconId);
+                        addSvgOverlay(svgContent, shortName, {
+                            useCustomColor: true,
+                            fillColor: '#FFFFFF'
+                        });
+                    } catch (err) {
+                        console.error('Online SVG fetch failed:', err);
+                        if (typeof showAppAlert === 'function') {
+                            showAppAlert('Could not download SVG icon. Check your internet connection.', 'error');
+                        }
+                    } finally {
+                        btn.classList.remove('is-loading');
+                    }
+                });
+                onlineGridEl.appendChild(btn);
+            });
+        } catch (err) {
+            if (seq !== onlineSearchSeq) return;
+            if (countEl && activeSource === 'online') countEl.textContent = 'Offline';
+            onlineGridEl.innerHTML = '<div class="elements-empty">Online search unavailable. Use Library or Import SVG offline.</div>';
+        }
+    }
+
+    // Source tabs switcher
+    if (sourceTabsEl) {
+        sourceTabsEl.querySelectorAll('.elements-source-tab').forEach(tabBtn => {
+            tabBtn.addEventListener('click', () => {
+                activeSource = tabBtn.dataset.source;
+                sourceTabsEl.querySelectorAll('.elements-source-tab').forEach(b => {
+                    b.setAttribute('aria-pressed', b === tabBtn ? 'true' : 'false');
+                });
+                if (panelLibrary) panelLibrary.style.display = activeSource === 'library' ? 'block' : 'none';
+                if (panelOnline) panelOnline.style.display = activeSource === 'online' ? 'block' : 'none';
+                if (panelImport) panelImport.style.display = activeSource === 'import' ? 'block' : 'none';
+
+                if (activeSource === 'library') {
+                    renderGrid();
+                } else if (activeSource === 'online') {
+                    if (!onlineInitialized) {
+                        onlineInitialized = true;
+                        const initialQ = (onlineSearchEl && onlineSearchEl.value.trim()) || 'flash';
+                        if (onlineSearchEl && !onlineSearchEl.value.trim()) onlineSearchEl.value = initialQ;
+                        runOnlineSearch(initialQ);
+                    }
+                } else if (activeSource === 'import') {
+                    if (countEl) countEl.textContent = 'Custom SVG';
+                }
+            });
+        });
+    }
+
+    // Built-in category pills
     if (categoriesEl && typeof ELEMENT_CATEGORIES !== 'undefined') {
         categoriesEl.innerHTML = '';
         ELEMENT_CATEGORIES.forEach(cat => {
@@ -6308,6 +6504,75 @@ function initElementsPicker() {
         });
     }
 
+    // Online suggestion pills & debounced search
+    if (onlineSuggestionsEl && typeof ONLINE_SUGGESTED_QUERIES !== 'undefined') {
+        onlineSuggestionsEl.innerHTML = '';
+        ONLINE_SUGGESTED_QUERIES.forEach(tag => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'element-cat-btn';
+            btn.textContent = tag;
+            btn.setAttribute('aria-pressed', 'false');
+            btn.addEventListener('click', () => {
+                if (onlineSearchEl) onlineSearchEl.value = tag;
+                onlineSuggestionsEl.querySelectorAll('.element-cat-btn').forEach(b => {
+                    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                });
+                runOnlineSearch(tag);
+            });
+            onlineSuggestionsEl.appendChild(btn);
+        });
+    }
+
+    if (onlineSearchEl) {
+        onlineSearchEl.addEventListener('input', (e) => {
+            const val = e.target.value;
+            clearTimeout(onlineDebounceTimer);
+            onlineDebounceTimer = setTimeout(() => runOnlineSearch(val), 320);
+        });
+    }
+
+    // SVG file upload import
+    if (svgFileUploadBtn && svgFileInput) {
+        svgFileUploadBtn.addEventListener('click', () => svgFileInput.click());
+        svgFileUploadBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                svgFileInput.click();
+            }
+        });
+        svgFileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            for (const file of files) {
+                try {
+                    const text = await file.text();
+                    const baseName = file.name.replace(/\.svg$/i, '') || 'Imported SVG';
+                    const ok = addSvgOverlay(text, baseName);
+                    if (!ok && typeof showAppAlert === 'function') {
+                        showAppAlert(`"${file.name}" is not a valid SVG file.`, 'error');
+                    }
+                } catch (err) {
+                    console.error('SVG file import error:', err);
+                }
+            }
+            svgFileInput.value = '';
+        });
+    }
+
+    // SVG paste code import
+    if (svgPasteAddBtn && svgPasteInput) {
+        svgPasteAddBtn.addEventListener('click', () => {
+            const raw = svgPasteInput.value.trim();
+            if (!raw) return;
+            const ok = addSvgOverlay(raw, 'Custom SVG');
+            if (ok) {
+                svgPasteInput.value = '';
+            } else if (typeof showAppAlert === 'function') {
+                showAppAlert('Please paste valid <svg>...</svg> markup.', 'error');
+            }
+        });
+    }
+
     renderGrid();
 }
 
@@ -6317,6 +6582,8 @@ function drawOverlaysToContext(context, dims, screenshot) {
         if (!ol.enabled) return;
 
         const isShape = ol.type === 'shape' || Boolean(ol.shapeId);
+        const isSvg = !isShape && (ol.type === 'svg' || Boolean(ol.svgContent));
+        const isVector = isShape || isSvg;
         let img = null;
 
         if (isShape && typeof getElementImage === 'function') {
@@ -6325,6 +6592,14 @@ function drawOverlaysToContext(context, dims, screenshot) {
                 ol.fillColor,
                 ol.strokeColor,
                 ol.strokeWidth,
+                () => updateCanvas()
+            );
+            if (!img) return;
+        } else if (isSvg && typeof getCustomSvgImage === 'function') {
+            img = getCustomSvgImage(
+                ol.svgContent,
+                ol.fillColor,
+                ol.useCustomColor !== false,
                 () => updateCanvas()
             );
             if (!img) return;
@@ -6358,7 +6633,7 @@ function drawOverlaysToContext(context, dims, screenshot) {
         }
         context.translate(-centerX, -centerY);
 
-        if (isShape) {
+        if (isVector) {
             if (ol.shadow && ol.shadow.enabled) {
                 const shadowOpacity = ol.shadow.opacity / 100;
                 context.shadowColor = hexToRgba(ol.shadow.color, shadowOpacity);

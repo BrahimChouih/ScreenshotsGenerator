@@ -161,11 +161,18 @@ Always include **all** keys below on every slide and in `state.defaults` so `syn
 
 ### `OverlayConfig` (Optional items inside `screenshot.overlays[]`)
 
+Screenshot Editor supports **three** native overlay types inside `screenshot.overlays[]`:
+
+1. **Photo / Raster Overlay (`type: "image"`, or omitted `type` with `imageSrc`)**:
 ```json
 {
+  "type": "image",
   "enabled": true,
   "name": "callout-badge.png",
   "imageSrc": "data:image/png;base64,...",
+  "opacity": 100,
+  "flipX": false,
+  "flipY": false,
   "scale": 32,
   "x": 85,
   "y": 72,
@@ -181,8 +188,68 @@ Always include **all** keys below on every slide and in `state.defaults` so `syn
   }
 }
 ```
+- **Important**: Always store the base64 Data URL under `imageSrc` and **omit** any `image` property.
 
-- **Important**: Always store the base64 Data URL under `imageSrc` and **omit** any `image` property. On import/load, Screenshot Editor's `updateOverlaysList()` and `loadState()` hydrate `ol.image` from `ol.imageSrc`.
+2. **Built-in Vector Shape Overlay (`type: "shape"`)**:
+```json
+{
+  "type": "shape",
+  "shapeId": "lightning-flash",
+  "name": "Lightning Flash",
+  "enabled": true,
+  "fillColor": "#FFD60A",
+  "strokeColor": "#FFFFFF",
+  "strokeWidth": 0,
+  "opacity": 100,
+  "flipX": false,
+  "flipY": false,
+  "scale": 22,
+  "x": 82,
+  "y": 24,
+  "rotation": -12,
+  "cornerRadius": 0,
+  "shadow": {
+    "enabled": false,
+    "color": "#000000",
+    "blur": 20,
+    "opacity": 35,
+    "x": 0,
+    "y": 10
+  }
+}
+```
+- Built-in `shapeId` values come from `elements-library.js` (e.g., `lightning-flash`, `double-flash`, `sparkle-4pt`, `sparkle-cluster`, `starburst-badge`, `sunburst-rays`, `highlight-pop`, `glow-orb`, `arrow-straight`, `arrow-curved-up`, `arrow-loop`, `arrow-dashed-curve`, `cursor-pointer`, `speech-bubble`, `ribbon-banner`, `circle-solid`, `circle-ring`, `rounded-rect`, `pill-shape`, `triangle-shape`, `star-5pt`, `hexagon-shape`, `diamond-shape`, `heart-shape`, `five-stars`, `verified-check`, `award-seal`, `crown-pro`, `fire-hot`, `shield-secure`, `rocket-launch`, `play-button`, `bell-notify`, `organic-blob-1`, `dots-grid`, `squiggle-wave`, `brush-underline`, `confetti-burst`).
+
+3. **Self-Contained Custom / Online SVG Overlay (`type: "svg"`)**:
+```json
+{
+  "type": "svg",
+  "name": "flash-icon",
+  "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M7 2v11h3v9l7-12h-4l4-8z\"/></svg>",
+  "enabled": true,
+  "useCustomColor": true,
+  "fillColor": "#FFD60A",
+  "opacity": 100,
+  "flipX": false,
+  "flipY": false,
+  "scale": 22,
+  "x": 80,
+  "y": 22,
+  "rotation": 0,
+  "cornerRadius": 0,
+  "shadow": {
+    "enabled": true,
+    "color": "#000000",
+    "blur": 18,
+    "opacity": 30,
+    "x": 0,
+    "y": 8
+  }
+}
+```
+- `svgContent` is stored inline in the `.screenshotproject` JSON so the project remains **100% self-contained** with zero external network dependencies.
+- Vector overlays (`shape` and `svg`) support alpha-aware drop shadows directly on the canvas (unlike transparent PNGs).
+- In `campaign-spec.json` for `scripts/build_project.py`, you can also pass `"svgFile": "./icon.svg"` or `"iconify": "mdi:flash"` and `build_project.py` will read/fetch and embed `svgContent` inline automatically.
 
 ### `TextConfig`
 

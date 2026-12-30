@@ -1,6 +1,9 @@
 /**
- * Predefined Canva-style Elements & Shapes Library for ScreenshotsGenerator
- * Provides crisp vector SVG elements across categories: Flashes, Arrows, Shapes, Badges, Decorative.
+ * Predefined Canva-style Elements, Online Iconify Search & Custom SVG Library
+ * Provides:
+ *  - Built-in offline vector shapes (Flashes, Arrows, Shapes, Badges, Decor)
+ *  - Online search & SVG fetch via Iconify API (200,000+ open-source vector icons/shapes)
+ *  - Safe SVG sanitization, recoloring, and HTMLImageElement caching for Canvas rendering
  */
 
 const ELEMENT_CATEGORIES = [
@@ -10,6 +13,11 @@ const ELEMENT_CATEGORIES = [
     { id: 'shapes', label: 'Shapes' },
     { id: 'badges', label: 'Badges' },
     { id: 'decorative', label: 'Decor' }
+];
+
+const ONLINE_SUGGESTED_QUERIES = [
+    'flash', 'sparkle', 'arrow', 'star', 'crown',
+    'fire', 'rocket', 'badge', 'check', 'heart', 'trophy', 'confetti'
 ];
 
 const ELEMENT_SWATCH_COLORS = [
@@ -122,6 +130,24 @@ const ELEMENTS_LIBRARY = [
                 <line x1="84" y1="58" x2="64" y2="56"/>
             </g>`
     },
+    {
+        id: 'glow-orb',
+        name: 'Glow Aura',
+        category: 'flashes',
+        keywords: ['glow', 'aura', 'light', 'flare', 'soft', 'radial'],
+        viewBox: '0 0 100 100',
+        defaultColor: '#32ADE6',
+        defaultScale: 45,
+        renderSvg: (fill) =>
+            `<defs>
+                <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="${fill}" stop-opacity="0.9"/>
+                    <stop offset="55%" stop-color="${fill}" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="${fill}" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="48" fill="url(#glowGrad)"/>`
+    },
 
     // ================= ARROWS & CALLOUTS =================
     {
@@ -161,6 +187,20 @@ const ELEMENTS_LIBRARY = [
             `<g fill="none" stroke="${fill}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 74 C36 78, 56 54, 48 36 C42 22, 26 30, 32 44 C38 58, 66 54, 82 28"/>
                 <polyline points="66,26 83,26 83,43"/>
+            </g>`
+    },
+    {
+        id: 'arrow-dashed-curve',
+        name: 'Dashed Arrow',
+        category: 'arrows',
+        keywords: ['arrow', 'dashed', 'dotted', 'callout', 'step'],
+        viewBox: '0 0 100 100',
+        defaultColor: '#FFFFFF',
+        defaultScale: 26,
+        renderSvg: (fill) =>
+            `<g fill="none" stroke="${fill}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 76 C24 38, 54 24, 80 30" stroke-dasharray="10 9"/>
+                <polyline points="66,18 82,30 66,44"/>
             </g>`
     },
     {
@@ -276,6 +316,17 @@ const ELEMENTS_LIBRARY = [
             `<polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`
     },
     {
+        id: 'diamond-shape',
+        name: 'Diamond',
+        category: 'shapes',
+        keywords: ['diamond', 'rhombus', 'gem', 'shape', 'premium'],
+        viewBox: '0 0 100 100',
+        defaultColor: '#32ADE6',
+        defaultScale: 24,
+        renderSvg: (fill, stroke, sw) =>
+            `<polygon points="50,8 88,50 50,92 12,50" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`
+    },
+    {
         id: 'heart-shape',
         name: 'Heart',
         category: 'shapes',
@@ -320,6 +371,20 @@ const ELEMENTS_LIBRARY = [
         renderSvg: (fill, stroke, sw) =>
             `<circle cx="50" cy="50" r="40" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
              <polyline points="32,51 45,64 70,37" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`
+    },
+    {
+        id: 'award-seal',
+        name: 'Award Seal',
+        category: 'badges',
+        keywords: ['award', 'seal', 'winner', 'badge', 'featured', 'app store'],
+        viewBox: '0 0 100 100',
+        defaultColor: '#FFD60A',
+        defaultScale: 26,
+        renderSvg: (fill, stroke, sw) =>
+            `<circle cx="50" cy="40" r="28" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+             <polygon points="35,62 28,92 44,82 50,92 50,65" fill="${fill}" opacity="0.85"/>
+             <polygon points="65,62 72,92 56,82 50,92 50,65" fill="${fill}" opacity="0.85"/>
+             <polygon points="50,23 55,34 67,35 58,43 60,55 50,49 40,55 42,43 33,35 45,34" fill="#FFFFFF"/>`
     },
     {
         id: 'crown-pro',
@@ -435,6 +500,17 @@ const ELEMENTS_LIBRARY = [
             `<path d="M8 24 Q 21 8, 34 24 T 60 24 T 86 24 T 112 24" fill="none" stroke="${fill}" stroke-width="8" stroke-linecap="round"/>`
     },
     {
+        id: 'brush-underline',
+        name: 'Brush Underline',
+        category: 'decorative',
+        keywords: ['underline', 'swash', 'brush', 'accent', 'highlight', 'text'],
+        viewBox: '0 0 160 32',
+        defaultColor: '#FFD60A',
+        defaultScale: 45,
+        renderSvg: (fill) =>
+            `<path d="M6 22 Q 80 4, 154 18" fill="none" stroke="${fill}" stroke-width="9" stroke-linecap="round"/>`
+    },
+    {
         id: 'confetti-burst',
         name: 'Confetti',
         category: 'decorative',
@@ -453,8 +529,10 @@ const ELEMENTS_LIBRARY = [
     }
 ];
 
-// Cache of rendered SVG HTMLImageElements keyed by `${shapeId}|${fill}|${stroke}|${sw}`
+// Cache of rendered SVG HTMLImageElements
 const _elementImageCache = new Map();
+const _onlineSearchCache = new Map();
+const _onlineSvgCache = new Map();
 
 function getElementDefinition(shapeId) {
     return ELEMENTS_LIBRARY.find(el => el.id === shapeId) || null;
@@ -482,8 +560,131 @@ function getElementImage(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidt
     const fill = fillColor || def.defaultColor || '#FFFFFF';
     const stroke = strokeColor || '#FFFFFF';
     const sw = Number(strokeWidth) || 0;
-    const key = `${shapeId}|${fill}|${stroke}|${sw}`;
+    const key = `shape|${shapeId}|${fill}|${stroke}|${sw}`;
 
+    return _loadCachedSvgDataUrl(key, getElementSvgDataUrl(shapeId, fill, stroke, sw), onLoadCallback);
+}
+
+/**
+ * Sanitize untrusted SVG markup (imported files, pasted SVG, online Iconify icons, or AI-generated SVGs).
+ * Strips dangerous elements/attributes and ensures xmlns + explicit dimensions/viewBox for canvas rendering.
+ */
+function sanitizeSvgContent(rawSvg) {
+    if (!rawSvg || typeof rawSvg !== 'string') return '';
+    const trimmed = rawSvg.trim();
+    if (!trimmed.includes('<svg')) return '';
+
+    try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(trimmed, 'image/svg+xml');
+        const parseError = doc.querySelector('parsererror');
+        const svgEl = doc.querySelector('svg');
+        if (parseError || !svgEl) return '';
+
+        // Remove unsafe elements
+        const blockedTags = ['script', 'foreignObject', 'iframe', 'object', 'embed', 'link', 'meta', 'style'];
+        blockedTags.forEach(tag => {
+            svgEl.querySelectorAll(tag).forEach(el => el.remove());
+        });
+
+        // Strip event handlers and javascript: hrefs across all nodes
+        const allNodes = [svgEl, ...svgEl.querySelectorAll('*')];
+        allNodes.forEach(node => {
+            Array.from(node.attributes).forEach(attr => {
+                const name = attr.name.toLowerCase();
+                const val = (attr.value || '').trim().toLowerCase();
+                if (name.startsWith('on') || val.startsWith('javascript:') || val.startsWith('data:text/html')) {
+                    node.removeAttribute(attr.name);
+                }
+            });
+        });
+
+        if (!svgEl.getAttribute('xmlns')) {
+            svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        }
+
+        // Ensure viewBox exists so aspect ratio and scaling work predictably on canvas
+        if (!svgEl.getAttribute('viewBox')) {
+            const w = parseFloat(svgEl.getAttribute('width')) || 100;
+            const h = parseFloat(svgEl.getAttribute('height')) || 100;
+            svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+
+        // Normalize root width/height to viewBox dimensions so HTMLImageElement has non-zero naturalWidth/Height
+        const vb = (svgEl.getAttribute('viewBox') || '0 0 100 100').trim().split(/[\s,]+/).map(Number);
+        if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+            svgEl.setAttribute('width', String(vb[2]));
+            svgEl.setAttribute('height', String(vb[3]));
+        }
+
+        return new XMLSerializer().serializeToString(svgEl);
+    } catch (e) {
+        return '';
+    }
+}
+
+/**
+ * Detect whether an SVG looks monochrome (uses currentColor or <= 1 explicit color),
+ * so we know whether to enable single-color tinting by default on import.
+ */
+function isSvgMonochrome(svgContent) {
+    if (!svgContent) return false;
+    if (/currentColor/i.test(svgContent)) return true;
+    const colorMatches = svgContent.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
+    const unique = new Set(colorMatches.map(c => c.toLowerCase()));
+    return unique.size <= 1;
+}
+
+/**
+ * Prepare custom SVG markup for rendering, optionally applying a fillColor tint.
+ */
+function prepareCustomSvgString(svgContent, fillColor = null, useCustomColor = false) {
+    const clean = sanitizeSvgContent(svgContent);
+    if (!clean) return '';
+    if (!useCustomColor || !fillColor) return clean;
+
+    try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(clean, 'image/svg+xml');
+        const svgEl = doc.querySelector('svg');
+        if (!svgEl) return clean;
+
+        svgEl.setAttribute('color', fillColor);
+        const shapeNodes = svgEl.querySelectorAll('path, circle, ellipse, rect, polygon, polyline, line, g');
+        let hadExplicitPaint = false;
+
+        shapeNodes.forEach(node => {
+            const fillAttr = node.getAttribute('fill');
+            const strokeAttr = node.getAttribute('stroke');
+            if (fillAttr && fillAttr.toLowerCase() !== 'none' && !fillAttr.startsWith('url(')) {
+                node.setAttribute('fill', fillColor);
+                hadExplicitPaint = true;
+            }
+            if (strokeAttr && strokeAttr.toLowerCase() !== 'none' && !strokeAttr.startsWith('url(')) {
+                node.setAttribute('stroke', fillColor);
+                hadExplicitPaint = true;
+            }
+        });
+
+        if (!hadExplicitPaint) {
+            svgEl.setAttribute('fill', fillColor);
+        }
+
+        return new XMLSerializer().serializeToString(svgEl);
+    } catch (e) {
+        return clean;
+    }
+}
+
+function getCustomSvgImage(svgContent, fillColor = null, useCustomColor = false, onLoadCallback = null) {
+    const prepared = prepareCustomSvgString(svgContent, fillColor, useCustomColor);
+    if (!prepared) return null;
+    const key = `svg|${useCustomColor ? fillColor : 'orig'}|${prepared}`;
+    const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(prepared);
+    return _loadCachedSvgDataUrl(key, dataUrl, onLoadCallback);
+}
+
+function _loadCachedSvgDataUrl(key, dataUrl, onLoadCallback) {
     const cached = _elementImageCache.get(key);
     if (cached) {
         if (cached.complete && cached.naturalWidth > 0) {
@@ -504,7 +705,64 @@ function getElementImage(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidt
             try { cb(img); } catch (e) { /* ignore */ }
         });
     };
-    img.src = getElementSvgDataUrl(shapeId, fill, stroke, sw);
+    img.src = dataUrl;
     _elementImageCache.set(key, img);
     return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+/**
+ * Search 200,000+ open-source vector icons & shapes online via Iconify API (CORS-enabled, no key).
+ * Returns array of icon identifiers like ["mdi:flash", "lucide:zap", ...].
+ */
+async function searchOnlineElements(query, limit = 48) {
+    const q = (query || '').trim();
+    if (!q) return [];
+    const cacheKey = `${q.toLowerCase()}|${limit}`;
+    if (_onlineSearchCache.has(cacheKey)) {
+        return _onlineSearchCache.get(cacheKey);
+    }
+
+    const url = `https://api.iconify.design/search?query=${encodeURIComponent(q)}&limit=${limit}`;
+    const resp = await fetch(url);
+    if (!resp.ok) {
+        throw new Error(`Iconify search failed (${resp.status})`);
+    }
+    const data = await resp.json();
+    const icons = Array.isArray(data.icons) ? data.icons : [];
+    _onlineSearchCache.set(cacheKey, icons);
+    return icons;
+}
+
+/**
+ * Get preview URL for an Iconify icon (rendered white for dark sidebar tiles).
+ */
+function getOnlineElementPreviewUrl(iconId) {
+    const [prefix, name] = String(iconId).split(':');
+    if (!prefix || !name) return '';
+    return `https://api.iconify.design/${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg?color=%23ffffff`;
+}
+
+/**
+ * Fetch the raw SVG markup for an Iconify icon so it can be embedded inline (100% self-contained).
+ */
+async function fetchOnlineElementSvg(iconId) {
+    if (_onlineSvgCache.has(iconId)) {
+        return _onlineSvgCache.get(iconId);
+    }
+    const [prefix, name] = String(iconId).split(':');
+    if (!prefix || !name) {
+        throw new Error(`Invalid icon id: ${iconId}`);
+    }
+    const url = `https://api.iconify.design/${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`;
+    const resp = await fetch(url);
+    if (!resp.ok) {
+        throw new Error(`Failed to fetch SVG for ${iconId} (${resp.status})`);
+    }
+    const rawSvg = await resp.text();
+    const sanitized = sanitizeSvgContent(rawSvg);
+    if (!sanitized) {
+        throw new Error(`Invalid SVG returned for ${iconId}`);
+    }
+    _onlineSvgCache.set(iconId, sanitized);
+    return sanitized;
 }

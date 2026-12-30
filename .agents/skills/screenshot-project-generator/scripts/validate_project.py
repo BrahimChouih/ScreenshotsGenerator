@@ -301,51 +301,78 @@ def _validate_screenshot_settings(
             if not isinstance(ol, dict):
                 errors.append(f"{op}: must be an object")
                 continue
-            if "image" in ol and ol["image"] is not None:
-                if ol["image"] == {} and ol.get("imageSrc"):
-                    warnings.append(
-                        f"{op}.image: empty object {{}} (typical of editor re-export); "
-                        "harmless because imageSrc is present, though omitting 'image' is cleaner"
-                    )
-                else:
-                    errors.append(f"{op}.image: omit 'image' and embed base64 Data URL in 'imageSrc'")
-            if not ol.get("imageSrc"):
-                errors.append(f"{op}.imageSrc: missing base64 image Data URL")
+
+            ol_type = ol.get("type")
+            is_shape = ol_type == "shape" or bool(ol.get("shapeId"))
+            is_svg = (not is_shape) and (ol_type == "svg" or bool(ol.get("svgContent")))
+
+            if is_shape:
+                if not isinstance(ol.get("shapeId"), str) or not ol["shapeId"].strip():
+                    errors.append(f"{op}.shapeId: shape overlay requires a non-empty shapeId")
+                if "fillColor" in ol:
+                    _check_hex(ol.get("fillColor"), f"{op}.fillColor", errors)
+                if "strokeColor" in ol:
+                    _check_hex(ol.get("strokeColor"), f"{op}.strokeColor", errors)
+                if "strokeWidth" in ol:
+                    _check_range(ol.get("strokeWidth"), 0, 12, f"{op}.strokeWidth", errors, warnings)
+            elif is_svg:
+                svg_content = ol.get("svgContent")
+                if not isinstance(svg_content, str) or "<svg" not in svg_content:
+                    errors.append(f"{op}.svgContent: svg overlay requires inline <svg> markup")
+                elif "<script" in svg_content.lower():
+                    errors.append(f"{op}.svgContent: inline SVG must not contain <script> tags")
+                if "fillColor" in ol and ol.get("fillColor"):
+                    _check_hex(ol.get("fillColor"), f"{op}.fillColor", errors)
+                if "useCustomColor" in ol and not isinstance(ol.get("useCustomColor"), bool):
+                    errors.append(f"{op}.useCustomColor: expected boolean")
             else:
-                try:
-                    omime, _, _, _ = decode_data_url(ol["imageSrc"])
-                    # Warn if transparent PNG overlay (e.g., arrow/sticker) has shadow.enabled=True,
-                    # since Screenshot Editor paints a solid black rounded rectangle behind the overlay.
-                    if omime == "image/png" and isinstance(ol.get("shadow"), dict) and ol["shadow"].get("enabled"):
-                        try:
-                            from PIL import Image
-                            import io as _io
-                            raw_ol = base64.b64decode(ol["imageSrc"].split(",", 1)[1])
-                            oim = Image.open(_io.BytesIO(raw_ol))
-                            if oim.mode in ("RGBA", "LA") or ("transparency" in oim.info):
-                                alpha = oim.convert("RGBA").getchannel("A")
-                                mn, _ = alpha.getextrema()
-                                # If >=25% of pixels are transparent, it's a cutout/arrow -> solid shadow box bug!
-                                hist = alpha.histogram()
-                                transp_ratio = sum(hist[:16]) / max(1, sum(hist))
-                                if mn < 16 and transp_ratio >= 0.25:
-                                    warnings.append(
-                                        f"{op}: transparent PNG overlay ({transp_ratio * 100:.0f}% transparent) "
-                                        "has shadow.enabled=True — Screenshot Editor draws a solid black rectangle "
-                                        "for overlay shadows, which will appear as a dark box behind arrows/cutouts. "
-                                        "Set shadow.enabled=False (and bake any soft shadow into the PNG itself)."
-                                    )
-                        except ImportError:
-                            pass
-                except ValueError as exc:
-                    errors.append(f"{op}.imageSrc: {exc}")
+                if "image" in ol and ol["image"] is not None:
+                    if ol["image"] == {} and ol.get("imageSrc"):
+                        warnings.append(
+                            f"{op}.image: empty object {{}} (typical of editor re-export); "
+                            "harmless because imageSrc is present, though omitting 'image' is cleaner"
+                        )
+                    else:
+                        errors.append(f"{op}.image: omit 'image' and embed base64 Data URL in 'imageSrc'")
+                if not ol.get("imageSrc"):
+                    errors.append(f"{op}.imageSrc: missing base64 image Data URL")
+                else:
+                    try:
+                        omime, _, _, _ = decode_data_url(ol["imageSrc"])
+                        # Warn if transparent PNG overlay (e.g., arrow/sticker) has shadow.enabled=True,
+                        # since Screenshot Editor paints a solid black rounded rectangle behind the overlay.
+                        if omime == "image/png" and isinstance(ol.get("shadow"), dict) and ol["shadow"].get("enabled"):
+                            try:
+                                from PIL import Image
+                                import io as _io
+                                raw_ol = base64.b64decode(ol["imageSrc"].split(",", 1)[1])
+                                oim = Image.open(_io.BytesIO(raw_ol))
+                                if oim.mode in ("RGBA", "LA") or ("transparency" in oim.info):
+                                    alpha = oim.convert("RGBA").getchannel("A")
+                                    mn, _ = alpha.getextrema()
+                                    hist = alpha.histogram()
+                                    transp_ratio = sum(hist[:16]) / max(1, sum(hist))
+                                    if mn < 16 and transp_ratio >= 0.25:
+                                        warnings.append(
+                                            f"{op}: transparent PNG overlay ({transp_ratio * 100:.0f}% transparent) "
+                                            "has shadow.enabled=True — Screenshot Editor draws a solid black rectangle "
+                                            "for overlay shadows, which will appear as a dark box behind arrows/cutouts. "
+                                            "Set shadow.enabled=False (and bake any soft shadow into the PNG itself)."
+                                        )
+                            except ImportError:
+                                pass
+                    except ValueError as exc:
+                        errors.append(f"{op}.imageSrc: {exc}")
+
             if not isinstance(ol.get("enabled"), bool):
                 errors.append(f"{op}.enabled: expected boolean")
-            _check_range(ol.get("scale"), 10, 100, f"{op}.scale", errors, warnings)
+            if "opacity" in ol:
+                _check_range(ol.get("opacity"), 0, 100, f"{op}.opacity", errors, warnings)
+            _check_range(ol.get("scale"), 5, 120, f"{op}.scale", errors, warnings)
             _check_range(ol.get("x"), -50, 150, f"{op}.x", errors, warnings)
             _check_range(ol.get("y"), -50, 150, f"{op}.y", errors, warnings)
             _check_range(ol.get("rotation"), -180, 180, f"{op}.rotation", errors, warnings)
-            _check_range(ol.get("cornerRadius"), 0, 100, f"{op}.cornerRadius", errors, warnings)
+            _check_range(ol.get("cornerRadius", 0), 0, 100, f"{op}.cornerRadius", errors, warnings)
             oshadow = ol.get("shadow")
             if not isinstance(oshadow, dict):
                 errors.append(f"{op}.shadow: missing shadow object")

@@ -3650,3 +3650,95 @@ input[type="range"]::-webkit-slider-thumb {
     color: var(--text);
 }
 
+.elements-source-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 3px;
+    background: var(--bg-body);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.elements-source-tab {
+    padding: 6px 6px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.elements-source-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+@media (hover: hover) {
+    .elements-source-tab:hover {
+        color: var(--text);
+    }
+}
+
+.elements-source-tab[aria-pressed="true"] {
+    background: var(--bg-card);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.element-tile img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.element-tile.is-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.online-elements-attribution {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    text-align: center;
+    opacity: 0.8;
+}
+
+.svg-import-dropzone {
+    padding: 16px 12px;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.svg-paste-input {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    resize: vertical;
+    outline: none;
+    margin-bottom: 8px;
+}
+
+.svg-paste-input:focus {
+    border-color: var(--accent);
+}
+
+.svg-paste-submit-btn {
+    margin-bottom: 4px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+

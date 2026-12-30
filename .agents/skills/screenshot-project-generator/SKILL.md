@@ -115,7 +115,12 @@ Read [`references/design-capabilities.md`](./references/design-capabilities.md) 
      - **Curved Attention Callout Arrow (Optional, High Impact)**:
        - When highlighting a specific button, FAB, metric, or breakout pill (or teasing the next slide's feature), add an `arrow` overlay in `campaign-spec.json` (`from`, `to`, `curve`, high-contrast accent `color` suited to the app's palette, `strokeWidth`, `softShadow: true`).
        - `build_project.py` renders a smooth 4×-supersampled transparent PNG and **automatically enforces `shadow.enabled: false` and `cornerRadius: 0`** (preventing Screenshot Editor's solid-black shadow rectangle behind transparent PNGs!).
-       - Every breakout card and arrow stays 100% movable, resizable, and deletable in Screenshot Editor's Overlay tab!
+     - **Vector Shapes, Custom SVGs & Online Iconify Elements (`type: "shape"` / `type: "svg"`)**:
+       - Use native vector overlays in `overlays[]` for crisp, recolorable accents (flashes, sparkles, 5-star ratings, badges, ribbons, arrows, or custom brand SVGs) with alpha-aware drop shadows:
+         - Built-in library shape: `{ "type": "shape", "shapeId": "lightning-flash", "fillColor": "#FFD60A", "scale": 20, "x": 84, "y": 24 }`
+         - Custom inline SVG or local `.svg`: `{ "type": "svg", "svgContent": "<svg ...>...</svg>", "useCustomColor": true, "fillColor": "#FFFFFF" }` (or `"svgFile": "./badge.svg"` in `campaign-spec.json`)
+         - Online Iconify icon embedded offline at build time: `{ "type": "svg", "iconify": "mdi:flash", "fillColor": "#FFD60A" }` (`build_project.py` fetches the SVG and embeds `svgContent` inline so the `.screenshotproject` stays 100% self-contained).
+       - Every breakout card, arrow, shape, and SVG stays 100% movable, resizable, recolorable, and deletable in Screenshot Editor's Overlay tab!
 
 ### Phase 5: Generate the Native `.screenshotproject` File
 
