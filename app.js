@@ -218,8 +218,12 @@ function addOverlay() {
     }
 
     const newOverlay = {
+        type: 'image',
         enabled: true,
         image: null,
+        opacity: 100,
+        flipX: false,
+        flipY: false,
         scale: 40,
         x: 50,
         y: 50,
@@ -232,6 +236,50 @@ function addOverlay() {
             opacity: 40,
             x: 0,
             y: 15
+        }
+    };
+
+    screenshot.screenshot.overlays.push(newOverlay);
+    state.selectedOverlayIndex = screenshot.screenshot.overlays.length - 1;
+    updateOverlaysList();
+    syncUIWithState();
+    updateCanvas();
+}
+
+function addShapeOverlay(shapeId) {
+    const screenshot = getCurrentScreenshot();
+    if (!screenshot || typeof getElementDefinition !== 'function') return;
+
+    const def = getElementDefinition(shapeId);
+    if (!def) return;
+
+    if (!screenshot.screenshot.overlays) {
+        screenshot.screenshot.overlays = [];
+    }
+
+    const newOverlay = {
+        type: 'shape',
+        shapeId: def.id,
+        name: def.name,
+        enabled: true,
+        fillColor: def.defaultColor || '#FFFFFF',
+        strokeColor: '#FFFFFF',
+        strokeWidth: 0,
+        opacity: 100,
+        flipX: false,
+        flipY: false,
+        scale: def.defaultScale || 24,
+        x: 50,
+        y: 35,
+        rotation: 0,
+        cornerRadius: 0,
+        shadow: {
+            enabled: false,
+            color: '#000000',
+            blur: 20,
+            opacity: 35,
+            x: 0,
+            y: 10
         }
     };
 
@@ -284,25 +332,33 @@ function updateOverlaysList() {
         const item = document.createElement('div');
         item.className = 'overlay-item' + (state.selectedOverlayIndex === index ? ' active' : '');
 
-        // Recovery logic: if we have imageSrc but no proper image object, reload it
-        if ((ol.imageSrc || ol.src) && (!ol.image || !(ol.image instanceof HTMLImageElement)) && !ol._loading) {
-            ol._loading = true;
-            const src = ol.imageSrc || ol.src;
-            const img = new Image();
-            img.onload = () => {
-                ol.image = img;
-                ol._loading = false;
-                updateCanvas();
-                updateOverlaysList();
-            };
-            img.onerror = () => {
-                ol._loading = false;
-            };
-            img.src = src;
-        }
+        const isShape = ol.type === 'shape' || Boolean(ol.shapeId);
+        let thumb = '';
 
-        const imgSrc = (ol.image && ol.image.src) ? ol.image.src : (ol.imageSrc || '');
-        const thumb = imgSrc ? `<img src="${imgSrc}" class="overlay-item-thumb">` : `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:10px;">None</div>`;
+        if (isShape && typeof getElementSvgString === 'function') {
+            const svgMarkup = getElementSvgString(ol.shapeId, ol.fillColor, ol.strokeColor, ol.strokeWidth);
+            thumb = `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;padding:4px;">${svgMarkup}</div>`;
+        } else {
+            // Recovery logic: if we have imageSrc but no proper image object, reload it
+            if ((ol.imageSrc || ol.src) && (!ol.image || !(ol.image instanceof HTMLImageElement)) && !ol._loading) {
+                ol._loading = true;
+                const src = ol.imageSrc || ol.src;
+                const img = new Image();
+                img.onload = () => {
+                    ol.image = img;
+                    ol._loading = false;
+                    updateCanvas();
+                    updateOverlaysList();
+                };
+                img.onerror = () => {
+                    ol._loading = false;
+                };
+                img.src = src;
+            }
+
+            const imgSrc = (ol.image && ol.image.src) ? ol.image.src : (ol.imageSrc || '');
+            thumb = imgSrc ? `<img src="${imgSrc}" class="overlay-item-thumb">` : `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:10px;">None</div>`;
+        }
 
         item.innerHTML = `
             ${thumb}
@@ -2584,17 +2640,50 @@ function syncUIWithState() {
 
     if (currentOverlay) {
         overlayControls.style.display = 'block';
+        const isShape = currentOverlay.type === 'shape' || Boolean(currentOverlay.shapeId);
+        const shapeControls = document.getElementById('overlay-shape-controls');
+        const photoGroup = document.getElementById('overlay-photo-group');
+        const cornerRadiusGroup = document.getElementById('overlay-corner-radius-group');
+
+        if (shapeControls) shapeControls.style.display = isShape ? 'block' : 'none';
+        if (photoGroup) photoGroup.style.display = isShape ? 'none' : 'block';
+        if (cornerRadiusGroup) cornerRadiusGroup.style.display = isShape ? 'none' : 'block';
+
+        if (isShape) {
+            const fillColor = currentOverlay.fillColor || '#FFFFFF';
+            const strokeColor = currentOverlay.strokeColor || '#FFFFFF';
+            const strokeWidth = currentOverlay.strokeWidth || 0;
+            document.getElementById('overlay-fill-color').value = fillColor;
+            document.getElementById('overlay-fill-color-hex').value = fillColor;
+            document.getElementById('overlay-stroke-color').value = strokeColor;
+            document.getElementById('overlay-stroke-color-hex').value = strokeColor;
+            document.getElementById('overlay-stroke-width').value = strokeWidth;
+            document.getElementById('overlay-stroke-width-value').textContent = formatValue(strokeWidth) + 'px';
+
+            document.querySelectorAll('#overlay-color-swatches .element-swatch').forEach(sw => {
+                sw.classList.toggle('active', (sw.dataset.color || '').toLowerCase() === fillColor.toLowerCase());
+            });
+        }
+
+        const opacity = currentOverlay.opacity !== undefined ? currentOverlay.opacity : 100;
         document.getElementById('overlay-toggle').classList.toggle('active', currentOverlay.enabled);
         document.getElementById('overlay-scale').value = currentOverlay.scale;
         document.getElementById('overlay-scale-value').textContent = formatValue(currentOverlay.scale) + '%';
+        document.getElementById('overlay-opacity').value = opacity;
+        document.getElementById('overlay-opacity-value').textContent = formatValue(opacity) + '%';
         document.getElementById('overlay-y').value = currentOverlay.y;
         document.getElementById('overlay-y-value').textContent = formatValue(currentOverlay.y) + '%';
         document.getElementById('overlay-x').value = currentOverlay.x;
         document.getElementById('overlay-x-value').textContent = formatValue(currentOverlay.x) + '%';
         document.getElementById('overlay-rotation').value = currentOverlay.rotation;
         document.getElementById('overlay-rotation-value').textContent = formatValue(currentOverlay.rotation) + '°';
-        document.getElementById('overlay-corner-radius').value = currentOverlay.cornerRadius;
-        document.getElementById('overlay-corner-radius-value').textContent = formatValue(currentOverlay.cornerRadius) + 'px';
+        document.getElementById('overlay-corner-radius').value = currentOverlay.cornerRadius || 0;
+        document.getElementById('overlay-corner-radius-value').textContent = formatValue(currentOverlay.cornerRadius || 0) + 'px';
+
+        const flipXBtn = document.getElementById('overlay-flip-x');
+        const flipYBtn = document.getElementById('overlay-flip-y');
+        if (flipXBtn) flipXBtn.setAttribute('aria-pressed', currentOverlay.flipX ? 'true' : 'false');
+        if (flipYBtn) flipYBtn.setAttribute('aria-pressed', currentOverlay.flipY ? 'true' : 'false');
 
         // Overlay Shadow
         if (!currentOverlay.shadow) {
@@ -2620,7 +2709,7 @@ function syncUIWithState() {
         document.getElementById('overlay-shadow-y-value').textContent = formatValue(currentOverlay.shadow.y) + 'px';
 
         // Overlay Image Preview
-        if (currentOverlay.image) {
+        if (!isShape && currentOverlay.image) {
             document.getElementById('overlay-image-preview').src = currentOverlay.image.src;
             document.getElementById('overlay-image-preview').style.display = 'block';
         } else {
@@ -3439,9 +3528,70 @@ function setupEventListeners() {
         updateCanvas();
     });
 
-    // Overlay settings
-    // Overlay settings
+    // Overlay & Elements settings
+    initElementsPicker();
     document.getElementById('add-overlay-btn').addEventListener('click', addOverlay);
+
+    document.getElementById('overlay-fill-color').addEventListener('input', (e) => {
+        setOverlaySetting('fillColor', e.target.value);
+        document.getElementById('overlay-fill-color-hex').value = e.target.value;
+        updateOverlaysList();
+        syncUIWithState();
+        updateCanvas();
+    });
+
+    document.getElementById('overlay-fill-color-hex').addEventListener('input', (e) => {
+        if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+            setOverlaySetting('fillColor', e.target.value);
+            document.getElementById('overlay-fill-color').value = e.target.value;
+            updateOverlaysList();
+            syncUIWithState();
+            updateCanvas();
+        }
+    });
+
+    document.getElementById('overlay-stroke-color').addEventListener('input', (e) => {
+        setOverlaySetting('strokeColor', e.target.value);
+        document.getElementById('overlay-stroke-color-hex').value = e.target.value;
+        updateOverlaysList();
+        updateCanvas();
+    });
+
+    document.getElementById('overlay-stroke-color-hex').addEventListener('input', (e) => {
+        if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+            setOverlaySetting('strokeColor', e.target.value);
+            document.getElementById('overlay-stroke-color').value = e.target.value;
+            updateOverlaysList();
+            updateCanvas();
+        }
+    });
+
+    document.getElementById('overlay-stroke-width').addEventListener('input', (e) => {
+        setOverlaySetting('strokeWidth', parseInt(e.target.value));
+        document.getElementById('overlay-stroke-width-value').textContent = formatValue(e.target.value) + 'px';
+        updateOverlaysList();
+        updateCanvas();
+    });
+
+    document.getElementById('overlay-opacity').addEventListener('input', (e) => {
+        setOverlaySetting('opacity', parseInt(e.target.value));
+        document.getElementById('overlay-opacity-value').textContent = formatValue(e.target.value) + '%';
+        updateCanvas();
+    });
+
+    document.getElementById('overlay-flip-x').addEventListener('click', function () {
+        const next = this.getAttribute('aria-pressed') !== 'true';
+        this.setAttribute('aria-pressed', next ? 'true' : 'false');
+        setOverlaySetting('flipX', next);
+        updateCanvas();
+    });
+
+    document.getElementById('overlay-flip-y').addEventListener('click', function () {
+        const next = this.getAttribute('aria-pressed') !== 'true';
+        this.setAttribute('aria-pressed', next ? 'true' : 'false');
+        setOverlaySetting('flipY', next);
+        updateCanvas();
+    });
 
     document.getElementById('overlay-toggle').addEventListener('click', function () {
         this.classList.toggle('active');
@@ -6059,15 +6209,134 @@ function renderScreenshotToCanvas(index, targetCanvas, targetCtx, dims, previewS
     drawTextToContext(targetCtx, dims, txt);
 }
 
+function initElementsPicker() {
+    if (typeof ELEMENTS_LIBRARY === 'undefined') return;
+
+    const categoriesEl = document.getElementById('elements-categories');
+    const gridEl = document.getElementById('elements-grid');
+    const searchEl = document.getElementById('elements-search-input');
+    const countEl = document.getElementById('elements-count');
+    const swatchesEl = document.getElementById('overlay-color-swatches');
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // Populate quick color swatches
+    if (swatchesEl && typeof ELEMENT_SWATCH_COLORS !== 'undefined') {
+        swatchesEl.innerHTML = '';
+        ELEMENT_SWATCH_COLORS.forEach(color => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'element-swatch';
+            btn.dataset.color = color;
+            btn.style.backgroundColor = color;
+            btn.title = color;
+            btn.setAttribute('aria-label', `Set fill color ${color}`);
+            btn.addEventListener('click', () => {
+                setOverlaySetting('fillColor', color);
+                document.getElementById('overlay-fill-color').value = color;
+                document.getElementById('overlay-fill-color-hex').value = color;
+                updateOverlaysList();
+                syncUIWithState();
+                updateCanvas();
+            });
+            swatchesEl.appendChild(btn);
+        });
+    }
+
+    function renderGrid() {
+        if (!gridEl) return;
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = ELEMENTS_LIBRARY.filter(el => {
+            const matchesCat = activeCategory === 'all' || el.category === activeCategory;
+            if (!matchesCat) return false;
+            if (!q) return true;
+            return el.name.toLowerCase().includes(q) ||
+                el.category.toLowerCase().includes(q) ||
+                (el.keywords && el.keywords.some(k => k.includes(q)));
+        });
+
+        if (countEl) {
+            countEl.textContent = `${filtered.length} items`;
+        }
+
+        gridEl.innerHTML = '';
+        if (filtered.length === 0) {
+            gridEl.innerHTML = '<div class="elements-empty">No matching elements found</div>';
+            return;
+        }
+
+        filtered.forEach(el => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'element-tile';
+            btn.title = `Add ${el.name}`;
+            btn.setAttribute('aria-label', `Add ${el.name}`);
+            btn.setAttribute('role', 'listitem');
+            btn.innerHTML = `
+                ${getElementSvgString(el.id, el.defaultColor)}
+                <span class="element-tile-label">${el.name}</span>
+            `;
+            btn.addEventListener('click', () => addShapeOverlay(el.id));
+            gridEl.appendChild(btn);
+        });
+    }
+
+    if (categoriesEl && typeof ELEMENT_CATEGORIES !== 'undefined') {
+        categoriesEl.innerHTML = '';
+        ELEMENT_CATEGORIES.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'element-cat-btn';
+            btn.textContent = cat.label;
+            btn.setAttribute('aria-pressed', cat.id === activeCategory ? 'true' : 'false');
+            btn.addEventListener('click', () => {
+                activeCategory = cat.id;
+                categoriesEl.querySelectorAll('.element-cat-btn').forEach(b => {
+                    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                });
+                renderGrid();
+            });
+            categoriesEl.appendChild(btn);
+        });
+    }
+
+    if (searchEl) {
+        searchEl.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderGrid();
+        });
+    }
+
+    renderGrid();
+}
+
 function drawOverlaysToContext(context, dims, screenshot) {
     const overlays = screenshot.screenshot.overlays || [];
     overlays.forEach(ol => {
-        if (!ol.enabled || !ol.image || !(ol.image instanceof HTMLImageElement)) return;
+        if (!ol.enabled) return;
 
-        const img = ol.image;
+        const isShape = ol.type === 'shape' || Boolean(ol.shapeId);
+        let img = null;
+
+        if (isShape && typeof getElementImage === 'function') {
+            img = getElementImage(
+                ol.shapeId,
+                ol.fillColor,
+                ol.strokeColor,
+                ol.strokeWidth,
+                () => updateCanvas()
+            );
+            if (!img) return;
+        } else {
+            if (!ol.image || !(ol.image instanceof HTMLImageElement)) return;
+            img = ol.image;
+        }
+
         const scale = ol.scale / 100;
-        let imgWidth = dims.width * scale;
-        let imgHeight = (img.height / img.width) * imgWidth;
+        const imgWidth = dims.width * scale;
+        const aspect = (img.naturalHeight || img.height || 100) / (img.naturalWidth || img.width || 100);
+        const imgHeight = aspect * imgWidth;
 
         const x = (dims.width - imgWidth) * (ol.x / 100);
         const y = (dims.height - imgHeight) * (ol.y / 100);
@@ -6076,46 +6345,60 @@ function drawOverlaysToContext(context, dims, screenshot) {
 
         context.save();
 
-        // Apply transformations
-        context.translate(centerX, centerY);
+        const opacity = ol.opacity !== undefined ? ol.opacity : 100;
+        context.globalAlpha = Math.max(0, Math.min(1, opacity / 100));
 
-        // Apply rotation
+        // Apply transformations around center
+        context.translate(centerX, centerY);
         if (ol.rotation !== 0) {
             context.rotate(ol.rotation * Math.PI / 180);
         }
-
+        if (ol.flipX || ol.flipY) {
+            context.scale(ol.flipX ? -1 : 1, ol.flipY ? -1 : 1);
+        }
         context.translate(-centerX, -centerY);
 
-        // Scale corner radius with image size
-        const radius = (ol.cornerRadius || 0) * (imgWidth / 400);
+        if (isShape) {
+            if (ol.shadow && ol.shadow.enabled) {
+                const shadowOpacity = ol.shadow.opacity / 100;
+                context.shadowColor = hexToRgba(ol.shadow.color, shadowOpacity);
+                context.shadowBlur = ol.shadow.blur;
+                context.shadowOffsetX = ol.shadow.x;
+                context.shadowOffsetY = ol.shadow.y;
+            }
+            context.drawImage(img, x, y, imgWidth, imgHeight);
+        } else {
+            // Scale corner radius with image size
+            const radius = (ol.cornerRadius || 0) * (imgWidth / 400);
 
-        // Draw shadow first
-        if (ol.shadow && ol.shadow.enabled) {
-            const shadowOpacity = ol.shadow.opacity / 100;
-            const shadowColor = hexToRgba(ol.shadow.color, shadowOpacity);
-            context.shadowColor = shadowColor;
-            context.shadowBlur = ol.shadow.blur;
-            context.shadowOffsetX = ol.shadow.x;
-            context.shadowOffsetY = ol.shadow.y;
+            // Draw shadow first
+            if (ol.shadow && ol.shadow.enabled) {
+                const shadowOpacity = ol.shadow.opacity / 100;
+                const shadowColor = hexToRgba(ol.shadow.color, shadowOpacity);
+                context.shadowColor = shadowColor;
+                context.shadowBlur = ol.shadow.blur;
+                context.shadowOffsetX = ol.shadow.x;
+                context.shadowOffsetY = ol.shadow.y;
 
-            // Draw filled rounded rect for shadow
-            context.fillStyle = '#000';
+                // Draw filled rounded rect for shadow
+                context.fillStyle = '#000';
+                context.beginPath();
+                roundRect(context, x, y, imgWidth, imgHeight, radius);
+                context.fill();
+
+                // Reset shadow
+                context.shadowColor = 'transparent';
+                context.shadowBlur = 0;
+                context.shadowOffsetX = 0;
+                context.shadowOffsetY = 0;
+            }
+
+            // Clip and draw image
             context.beginPath();
             roundRect(context, x, y, imgWidth, imgHeight, radius);
-            context.fill();
-
-            // Reset shadow
-            context.shadowColor = 'transparent';
-            context.shadowBlur = 0;
-            context.shadowOffsetX = 0;
-            context.shadowOffsetY = 0;
+            context.clip();
+            context.drawImage(img, x, y, imgWidth, imgHeight);
         }
-
-        // Clip and draw image
-        context.beginPath();
-        roundRect(context, x, y, imgWidth, imgHeight, radius);
-        context.clip();
-        context.drawImage(img, x, y, imgWidth, imgHeight);
 
         context.restore();
     });
@@ -6609,67 +6892,7 @@ function drawOverlays() {
     if (!screenshot) return;
 
     const dims = getCanvasDimensions();
-    const ss = screenshot.screenshot;
-    const overlays = ss.overlays || [];
-
-    overlays.forEach(ol => {
-        if (!ol.enabled || !ol.image || !(ol.image instanceof HTMLImageElement)) return;
-
-        const img = ol.image;
-        const scale = ol.scale / 100;
-        let imgWidth = dims.width * scale;
-        let imgHeight = (img.height / img.width) * imgWidth;
-
-        const x = (dims.width - imgWidth) * (ol.x / 100);
-        const y = (dims.height - imgHeight) * (ol.y / 100);
-        const centerX = x + imgWidth / 2;
-        const centerY = y + imgHeight / 2;
-
-        ctx.save();
-
-        // Apply transformations
-        ctx.translate(centerX, centerY);
-
-        // Apply rotation
-        if (ol.rotation !== 0) {
-            ctx.rotate(ol.rotation * Math.PI / 180);
-        }
-
-        ctx.translate(-centerX, -centerY);
-
-        // Scale corner radius with image size
-        const radius = (ol.cornerRadius || 0) * (imgWidth / 400);
-
-        // Draw shadow first
-        if (ol.shadow && ol.shadow.enabled) {
-            const shadowOpacity = ol.shadow.opacity / 100;
-            const shadowColor = hexToRgba(ol.shadow.color, shadowOpacity);
-            ctx.shadowColor = shadowColor;
-            ctx.shadowBlur = ol.shadow.blur;
-            ctx.shadowOffsetX = ol.shadow.x;
-            ctx.shadowOffsetY = ol.shadow.y;
-
-            // Draw filled rounded rect for shadow
-            ctx.fillStyle = '#000';
-            ctx.beginPath();
-            roundRect(ctx, x, y, imgWidth, imgHeight, radius);
-            ctx.fill();
-
-            // Reset shadow
-            ctx.shadowColor = 'transparent';
-            ctx.shadowBlur = 0;
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 0;
-        }
-
-        // Clip and draw image
-        ctx.beginPath();
-        roundRect(ctx, x, y, imgWidth, imgHeight, radius);
-        ctx.clip();
-        ctx.drawImage(img, x, y, imgWidth, imgHeight);
-
-        ctx.restore();
-    });
+    drawOverlaysToContext(ctx, dims, screenshot);
 }
 
 function drawText() {

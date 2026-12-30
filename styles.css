@@ -3439,3 +3439,214 @@ input[type="range"]::-webkit-slider-thumb {
     width: 14px;
     height: 14px;
 }
+
+/* Canva-style Elements & Shapes Picker */
+.elements-picker-section {
+    margin-bottom: 14px;
+}
+
+.elements-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.elements-count {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.elements-search-wrapper {
+    position: relative;
+    margin-bottom: 8px;
+}
+
+.elements-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.elements-search-input {
+    width: 100%;
+    padding: 7px 10px 7px 30px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.elements-search-input:focus {
+    border-color: var(--accent);
+}
+
+.elements-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.element-cat-btn {
+    padding: 4px 9px;
+    min-block-size: 26px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.element-cat-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .element-cat-btn:hover {
+        color: var(--text);
+        border-color: var(--border-hover);
+    }
+}
+
+.element-cat-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+.elements-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    max-height: 210px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.element-tile {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text);
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.element-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .element-tile:hover {
+        border-color: var(--accent);
+        background: rgba(10, 132, 255, 0.08);
+        transform: translateY(-1px);
+    }
+}
+
+.element-tile svg {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}
+
+.element-tile-label {
+    font-size: 9px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    line-height: 1.1;
+}
+
+.elements-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 18px 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.element-color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.element-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.element-swatch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .element-swatch:hover {
+        transform: scale(1.12);
+    }
+}
+
+.element-swatch.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.35);
+}
+
+.element-flip-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.element-flip-btn {
+    padding: 7px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.element-flip-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.element-flip-btn[aria-pressed="true"] {
+    background: rgba(10, 132, 255, 0.15);
+    border-color: var(--accent);
+    color: var(--text);
+}
+

@@ -1048,13 +1048,33 @@
 
                 <!-- Overlay Tab -->
                 <div class="tab-content" id="tab-overlay">
+                    <div class="elements-picker-section">
+                        <div class="elements-picker-header">
+                            <span class="control-label" style="margin-bottom: 0;">Elements &amp; Shapes</span>
+                            <span class="elements-count" id="elements-count"></span>
+                        </div>
+                        <div class="elements-search-wrapper">
+                            <svg class="elements-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="elements-search-input" class="elements-search-input" placeholder="Search flashes, arrows, badges..." aria-label="Search elements">
+                        </div>
+                        <div class="elements-categories" id="elements-categories" role="toolbar" aria-label="Element categories">
+                            <!-- Category pills populated by JS -->
+                        </div>
+                        <div class="elements-grid" id="elements-grid" role="list" aria-label="Predefined elements">
+                            <!-- Elements populated by JS -->
+                        </div>
+                    </div>
+
                     <div class="control-group">
-                        <button class="add-overlay-btn" id="add-overlay-btn">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <button type="button" class="add-overlay-btn" id="add-overlay-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                             </svg>
-                            Add New Overlay
+                            Add Photo Overlay
                         </button>
                     </div>
 
@@ -1072,7 +1092,36 @@
                             </div>
                         </div>
 
-                        <div class="control-group">
+                        <div id="overlay-shape-controls" style="display: none;">
+                            <div class="control-group">
+                                <label class="control-label">Fill Color</label>
+                                <div class="element-color-swatches" id="overlay-color-swatches">
+                                    <!-- Quick swatches populated by JS -->
+                                </div>
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="overlay-fill-color" value="#FFD60A">
+                                    <input type="text" id="overlay-fill-color-hex" value="#FFD60A">
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label">Outline Color</label>
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="overlay-stroke-color" value="#FFFFFF">
+                                    <input type="text" id="overlay-stroke-color-hex" value="#FFFFFF">
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label">Outline Width</label>
+                                <div class="control-row">
+                                    <input type="range" id="overlay-stroke-width" min="0" max="12" value="0">
+                                    <span class="range-value" id="overlay-stroke-width-value">0px</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-group" id="overlay-photo-group">
                             <label class="control-label">Overlay Photo</label>
                             <div class="bg-image-upload" id="overlay-image-upload">
                                 <p>Click to upload photo</p>
@@ -1084,8 +1133,16 @@
                         <div class="control-group">
                             <label class="control-label">Scale</label>
                             <div class="control-row">
-                                <input type="range" id="overlay-scale" min="10" max="100" value="40">
+                                <input type="range" id="overlay-scale" min="5" max="120" value="40">
                                 <span class="range-value" id="overlay-scale-value">40%</span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="control-label">Opacity</label>
+                            <div class="control-row">
+                                <input type="range" id="overlay-opacity" min="0" max="100" value="100">
+                                <span class="range-value" id="overlay-opacity-value">100%</span>
                             </div>
                         </div>
 
@@ -1114,6 +1171,14 @@
                         </div>
 
                         <div class="control-group">
+                            <label class="control-label">Flip</label>
+                            <div class="element-flip-row" role="group" aria-label="Flip element">
+                                <button type="button" class="element-flip-btn" id="overlay-flip-x" aria-pressed="false">Flip Horizontal</button>
+                                <button type="button" class="element-flip-btn" id="overlay-flip-y" aria-pressed="false">Flip Vertical</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group" id="overlay-corner-radius-group">
                             <label class="control-label">Corner Radius</label>
                             <div class="control-row">
                                 <input type="range" id="overlay-corner-radius" min="0" max="100" value="12">
@@ -1683,6 +1748,7 @@
     <script src="language-utils.js"></script>
     <script src="magical-titles.js"></script>
     <script src="three-renderer.js"></script>
+    <script src="elements-library.js"></script>
     <script src="app.js"></script>
 </body>
 
