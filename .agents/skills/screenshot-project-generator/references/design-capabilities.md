@@ -131,9 +131,25 @@ Matches top-performing App Store campaigns where the entire phone silhouette—i
 
 ---
 
-## 5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce)
+## 5. Native Popouts, UI Breakouts & Curved Callout Arrows (Secret Sauce)
 
-Screenshot Editor renders `screenshot.overlays[]` **on top of the device screenshot** (`drawOverlays()`):
+Screenshot Editor renders layers in this order: **Background → Device Screenshot → `screenshot.overlays[]` → `slide.popouts[]` → Text**.
+
+### Native Popout Rendering Math (`drawPopoutsToContext()`)
+
+```js
+const sx = (p.cropX / 100) * img.width;
+const sy = (p.cropY / 100) * img.height;
+const sw = (p.cropWidth / 100) * img.width;
+const sh = (p.cropHeight / 100) * img.height;
+const displayW = dims.width * (p.width / 100);
+const displayH = displayW * (sh / sw);
+const cx = dims.width * (p.x / 100);   // CENTER X
+const cy = dims.height * (p.y / 100);  // CENTER Y
+const radius = p.cornerRadius * (displayW / 300);
+```
+
+And `screenshot.overlays[]` (`drawOverlays()`):
 
 ```js
 let imgWidth = dims.width * (ol.scale / 100);
@@ -143,25 +159,29 @@ const y = (dims.height - imgHeight) * (ol.y / 100);
 const radius = ol.cornerRadius * (imgWidth / 400);
 ```
 
-### Pattern A: Magnified UI Breakout Card (Breaks Past Phone Bezels — Pixel-Exact Auto-Anchoring)
+### Pattern A: Native Magnified UI Popout (Card, Floating Button, or Badge — PREFERRED!)
 
-1. Detect card boundaries automatically AND inspect the fine grid:
+Use `slide.popouts[]` (NOT baked PNG overlays) for any magnified widget from the slide's own screenshot so it remains live-croppable in Screenshot Editor's **Popouts** tab with zero duplicated base64 image bloat:
+
+1. Detect card/button boundaries automatically AND inspect the fine grid:
    `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --detect-cards --grid-out /tmp/grid.png`
 2. Preview-crop and visually inspect the cropped PNG BEFORE building:
    `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --preview-crop x0,y0,x1,y1 --trim-margin --crop-out /tmp/crop.png`
    Verify with your file-reading tool that no text/rounded corners are sliced and no stray pixels from adjacent UI rows appear.
-3. In `campaign-spec.json`, **let `build_project.py` auto-anchor the breakout directly over its exact UI widget**:
-   - Pass `"cropBox": [x0, y0, x1, y1]`, `"trimMargin": true`, `"anchorToCrop": true` (default when `x`/`y` omitted), and `"magnify": 1.22` (or explicit `scale: 78–86` for full-width cards).
-   - `build_project.py` computes the widget's exact canvas center `(ss_left + cx * ss_w, ss_top + cy * ss_h)` and solves exact Screenshot Editor `ol.x` / `ol.y` percentages so the breakout NEVER drifts off-target!
-   - **`cornerRadius`**: `14`–`22` (clean card corners).
-   - **`shadow`**: `{ enabled: true, color: "#000000", blur: 40, opacity: 45, x: 0, y: 18 }`.
+3. In `campaign-spec.json`, add to `"popouts": [...]` and let `build_project.py` auto-anchor directly over the source widget:
+   - Pass `"cropBox": [x0, y0, x1, y1]`, `"trimMargin": true`, `"anchorToCrop": true` (default when `x`/`y`/`width` omitted), and `"magnify": 1.24` (or explicit `width: 78–86` for full-width cards, `32–48` for floating eye-catching CTA buttons/pills).
+   - Use `"offsetX"` / `"offsetY"` (in % of canvas) when you want a floating button/chip to pop slightly outward past the phone bezel for dramatic depth.
+   - **`cornerRadius`**: `12`–`22` for cards, `28`–`44` for pill buttons.
+   - **`shadow`**: `{ enabled: true, color: "#000000", blur: 35, opacity: 42, x: 0, y: 16 }`.
+   - **`border`**: `{ enabled: true, color: "#ffffff", width: 3, opacity: 100 }` (or `enabled: false` for borderless dark/floating cards).
 
-### Pattern B: Magnified Bottom Input / Action Pill Breakout
+### Pattern B: Magnified Bottom Input / Action Pill Popout
 
-Crop a bottom chat input bar, search bar, or primary CTA bar using the same `--detect-cards` + `--preview-crop` workflow:
-- **`anchorToCrop`**: `true`, **`trimMargin`**: `true`, **`scale`**: `86`–`92` (bold floating pill extending cleanly past both phone sides, automatically centered at the exact bottom bar vertical position!)
-- **`cornerRadius`**: `40`–`56` (smooth pill silhouette)
-- **`shadow`**: `{ enabled: true, color: "#000000", blur: 45, opacity: 50, x: 0, y: 20 }`
+Crop a bottom chat input bar, search bar, or primary CTA bar into `slide.popouts[]` using the same `--detect-cards` + `--preview-crop` workflow:
+- **`anchorToCrop`**: `true`, **`trimMargin`**: `true`, **`width`**: `84`–`92` (bold floating pill extending cleanly past both phone sides, automatically centered at the exact bottom bar vertical position!)
+- **`cornerRadius`**: `30`–`48` (smooth pill silhouette)
+- **`shadow`**: `{ enabled: true, color: "#000000", blur: 40, opacity: 48, x: 0, y: 18 }`
+- **`border`**: `{ enabled: true, color: "#ffffff", width: 3, opacity: 95 }`
 
 ### Pattern C: Vector Callout Arrows & Accents (Built-In Library or Online Iconify API ONLY)
 
@@ -212,3 +232,4 @@ Crop a bottom chat input bar, search bar, or primary CTA bar using the same `--d
    - `frame.width`: `1..50`, `opacity`: `0..100`
    - `headlineSize`: `12..300`, `subheadlineSize`: `12..200`, `offsetY`: `0..100`, `lineHeight`: `80..250`, `subheadlineOpacity`: `0..100`
    - `overlay.scale`: `5..120`, `opacity`: `0..100`, `x`/`y`: `-50..150`, `rotation`: `-180..180`, `cornerRadius`: `0..100`, `strokeWidth`: `0..24` (`0.5` step; `0.5..24` on stroke-based shapes and SVGs)
+   - `popout.cropX`/`cropY`: `0..90`, `cropWidth`/`cropHeight`: `5..100`, `x`/`y`: `0..100`, `width`: `5..130`, `rotation`: `-180..180`, `opacity`: `0..100`, `cornerRadius`: `0..50`, `shadow.blur`: `0..100`, `shadow.opacity`: `0..100`, `shadow.x`/`y`: `-50..50`, `border.width`: `0..20`, `border.opacity`: `0..100`

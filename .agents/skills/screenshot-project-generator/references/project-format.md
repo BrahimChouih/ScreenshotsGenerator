@@ -34,7 +34,8 @@ This specification is extracted directly from Screenshot Editor (`yuzu.shot`) �
     "defaults": {
       "background": { /* BackgroundConfig */ },
       "screenshot": { /* ScreenshotConfig */ },
-      "text": { /* TextConfig */ }
+      "text": { /* TextConfig */ },
+      "popouts": []
     }
   }
 }
@@ -66,6 +67,7 @@ Order in the `screenshots` array directly determines slide order in the left sid
   "background": { /* BackgroundConfig */ },
   "screenshot": { /* ScreenshotConfig */ },
   "text": { /* TextConfig */ },
+  "popouts": [ /* PopoutConfig[] */ ],
   "overrides": {}
 }
 ```
@@ -78,6 +80,7 @@ Order in the `screenshots` array directly determines slide order in the left sid
 | `background` | `BackgroundConfig` | Yes | Per-screenshot background settings. |
 | `screenshot` | `ScreenshotConfig` | Yes | Per-screenshot 2D/3D device layout, shadow, border, and overlays. |
 | `text` | `TextConfig` | Yes | Per-screenshot headline/subheadline text, fonts, colors, and placement. |
+| `popouts` | `PopoutConfig[]` | Yes | Per-screenshot live-cropped floating magnified UI regions rendered above overlays and below text (default `[]`). Excluded from style transfer. |
 | `overrides` | `{}` | Yes | Legacy compatibility object; always set to `{}`. |
 
 ---
@@ -255,6 +258,52 @@ Screenshot Editor supports **three** native overlay types inside `screenshot.ove
 - Vector overlays (`shape` and `svg`) support alpha-aware drop shadows directly on the canvas (unlike transparent PNGs) and can be dragged directly on the canvas with the mouse.
 - In `campaign-spec.json` for `scripts/build_project.py`, you can also pass `"svgFile": "./icon.svg"` or `"iconify": "mdi:flash"` and `build_project.py` will read/fetch and embed `svgContent` inline automatically.
 
+### `PopoutConfig` (Items inside `slide.popouts[]`)
+
+Native Popouts crop directly from the slide's own source screenshot image (`localizedImages[lang]`) at render time — zero duplicated base64 image data, and 100% live-editable in Screenshot Editor's **Popouts** tab (interactive 8-handle crop preview, sliders, and direct canvas drag).
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "cropX": 10,
+  "cropY": 22,
+  "cropWidth": 80,
+  "cropHeight": 20,
+  "x": 50,
+  "y": 46,
+  "width": 78,
+  "rotation": 0,
+  "opacity": 100,
+  "cornerRadius": 16,
+  "shadow": {
+    "enabled": true,
+    "color": "#000000",
+    "blur": 35,
+    "opacity": 42,
+    "x": 0,
+    "y": 16
+  },
+  "border": {
+    "enabled": true,
+    "color": "#ffffff",
+    "width": 3,
+    "opacity": 100
+  }
+}
+```
+
+- `id`: unique UUID string.
+- `cropX`, `cropY`: `0`–`90` (% of source screenshot width/height, top-left of crop).
+- `cropWidth`, `cropHeight`: `5`–`100` (% of source screenshot width/height; `cropX + cropWidth <= 100`, `cropY + cropHeight <= 100`).
+- `x`, `y`: `0`–`100` (% of canvas width/height — **center** of the rendered popout!).
+- `width`: `5`–`130` (% of canvas width; height preserves the exact aspect ratio of the cropped pixel region).
+- `rotation`: `-180`–`180` (degrees).
+- `opacity`: `0`–`100` (%).
+- `cornerRadius`: `0`–`50` (px, scaled by `displayW / 300` at render time).
+- `shadow`: `{ enabled, color (#rrggbb), blur (0..100), opacity (0..100), x (-50..50), y (-50..50) }`.
+- `border`: `{ enabled, color (#rrggbb), width (0..20), opacity (0..100) }`.
+- **Render layer**: Drawn above `screenshot` and `overlays[]`, and below `text`. Excluded from style transfer (`transferStyle` / `applyStyleToAll`).
+
 ### `TextConfig`
 
 ```json
@@ -379,16 +428,18 @@ Instead of manually base64-encoding images into JSON, author a concise campaign 
       "image": "raw-screenshots/02_detail.png",
       "headline": "UNLOCK",
       "subheadline": "INSIGHTS & TRENDS\nIN ONE TAP",
-      "overlays": [
+      "popouts": [
         {
-          "name": "hero-card-breakout.png",
           "cropBox": [0.05, 0.18, 0.95, 0.44],
           "trimMargin": true,
           "anchorToCrop": true,
           "magnify": 1.24,
           "cornerRadius": 18,
-          "shadow": { "enabled": true, "color": "#000000", "blur": 40, "opacity": 45, "x": 0, "y": 18 }
-        },
+          "shadow": { "enabled": true, "color": "#000000", "blur": 40, "opacity": 45, "x": 0, "y": 18 },
+          "border": { "enabled": true, "color": "#ffffff", "width": 3, "opacity": 100 }
+        }
+      ],
+      "overlays": [
         {
           "type": "svg",
           "iconify": "ph:arrow-bend-right-down-bold",
@@ -412,7 +463,8 @@ Instead of manually base64-encoding images into JSON, author a concise campaign 
 
 - **Two-tier headlines**: Setting both `headline` (giant verb) and `subheadline` (connected continuation) automatically sets `subheadlineEnabled: true` unless explicitly overridden.
 - **Presets**: Optional `"preset"` per slide (`"studio-full"`, `"centered"`, `"bleed-bottom"`, `"bleed-top"`, `"float-center"`, `"tilt-left"`, `"tilt-right"`, `"perspective"`, `"float-bottom"`).
-- **UI Breakout Crop Overlays**: Pass `"cropBox": [x0, y0, x1, y1]` (normalized `0.0..1.0` fractions of the slide's raw image, or `"cropFrom": "other.png"` to crop another image), `"trimMargin": true` (trims uniform outer gutter strips), and `"anchorToCrop": true` *(default when `x`/`y` omitted)* + `"magnify": 1.24` (auto-solves exact `scale`, `x`, and `y` so the breakout lands dead-center over its exact widget on the phone). Detect cards and verify crops first with `scripts/inspect_screenshot.py <image> --detect-cards --grid-out /tmp/grid.png` and `--preview-crop x0,y0,x1,y1 --trim-margin --crop-out /tmp/crop.png`.
+- **Native UI Breakout Popouts (`slide.popouts[]` — Preferred)**: Pass `"cropBox": [x0, y0, x1, y1]` (normalized `0.0..1.0` fractions of the slide's raw image) OR explicit `cropX`/`cropY`/`cropWidth`/`cropHeight` (`0..100`%), plus optional `"trimMargin": true`, `"anchorToCrop": true` *(default when `x`/`y`/`width` omitted)*, `"magnify": 1.24`, and `"offsetX"`/`"offsetY"` (% of canvas). `build_project.py` emits native live-cropped `popouts[]` entries (zero extra base64 PNG bytes, fully editable in the Popouts tab with interactive crop handles, border, and shadow). Detect cards/buttons and verify crops first with `scripts/inspect_screenshot.py <image> --detect-cards --grid-out /tmp/grid.png` and `--preview-crop x0,y0,x1,y1 --trim-margin --crop-out /tmp/crop.png`.
+- **Cross-Image Raster Crop Overlays (`slide.overlays[]`)**: Use `"cropFrom": "other.png"` + `"cropBox"` inside `overlays[]` only when cropping from a different image than the slide's own screenshot.
 - **Native Vector Arrow & Icon Overlays (Built-In Library or Iconify API ONLY)**: Pass `"type": "shape"` + `"shapeId"` (e.g. `arrow-curved-up`, `arrow-loop`, `arrow-dashed-curve`, `arrow-straight`) OR `"type": "svg"` + `"iconify": "prefix:name"` (e.g. `ph:arrow-bend-right-down-bold`, `lucide:corner-down-right`, `tabler:arrow-curve-right`). Use `"pointTo": { "screenshot": [u, v], "from": "top-left" | "top-right" | "bottom-left" | "bottom-right" | "left" | "right", "gapPx": 20 }` to auto-compute exact `x`, `y`, `flipX`, `flipY`, and `rotation` so the arrow tip lands cleanly beside the target UI element! (Baked raster PNG `"arrow"` specs are rejected.)
 - **Multi-language campaigns**: Pass `"localizedImages": { "en": "raw/home_en.png", "de": "raw/home_de.png" }`, `"headlines": { "en": "...", "de": "..." }`, and `"subheadlines": { "en": "...", "de": "..." }` per slide.
 - Relative image paths resolve against `--spec`'s parent directory.

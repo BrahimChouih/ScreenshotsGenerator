@@ -1,16 +1,16 @@
 # Graph Report - ScreenshotsGenerator  (2026-12-30)
 
 ## Corpus Check
-- 32 files · ~148,851 words
+- 32 files · ~150,601 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 614 nodes · 1133 edges · 64 communities (35 shown, 29 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.69)
+- 622 nodes · 1156 edges · 63 communities (34 shown, 29 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2607b62f`
+- Built from commit: `c8dfd927`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -78,7 +78,6 @@
 - updateCanvas
 - 5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce)
 - Nested Object Schemas
-- 4. 2D Device Rendering Math & Locked Studio Grid Recipes
 
 ## God Nodes (most connected - your core abstractions)
 1. `updateCanvas()` - 52 edges
@@ -88,8 +87,8 @@
 5. `saveState()` - 18 edges
 6. `getTextSettings()` - 17 edges
 7. `updateScreenshotList()` - 16 edges
-8. `switchProject()` - 14 edges
-9. `validate_project_data()` - 13 edges
+8. `validate_project_data()` - 15 edges
+9. `switchProject()` - 14 edges
 10. `updateGradientStopsUI()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -110,23 +109,23 @@
 ## Hyperedges (group relationships)
 - **SpecKit Workflow Suite** — _opencode_command_speckit_specify_speckit_specify_command, _opencode_command_speckit_plan_speckit_plan_command, _opencode_command_speckit_tasks_speckit_tasks_command, _opencode_command_speckit_implement_speckit_implement_command [EXTRACTED 1.00]
 
-## Communities (64 total, 29 thin omitted)
+## Communities (63 total, 29 thin omitted)
 
 ### Community 0 - "Screenshot Editor Design Capabilities, Math & Studio Craft Guide"
-Cohesion: 0.29
-Nodes (7): 1. Supported Output Dimensions (`state.outputDevice`), 2. Signature Two-Tier Heroic Typography Math, 3. Background Capabilities & Brand Gradient Craft, 6. 3D Device Mode (`use3D: true`), 7. Known Screenshot Editor Quirks to Account For, Calibrated Two-Tier Typography Scale (Studio Gold Standard), Screenshot Editor Design Capabilities, Math & Studio Craft Guide
+Cohesion: 0.18
+Nodes (11): 1. Supported Output Dimensions (`state.outputDevice`), 2. Signature Two-Tier Heroic Typography Math, 3. Background Capabilities & Brand Gradient Craft, 4. 2D Device Rendering Math & Locked Studio Grid Recipes, 6. 3D Device Mode (`use3D: true`), 7. Known Screenshot Editor Quirks to Account For, Alternative 2D Recipes (Use only when appropriate for the app), Built-In Position Presets (`applyPositionPreset`) (+3 more)
 
 ### Community 1 - "app.js"
 Cohesion: 0.07
-Nodes (40): artboardStrip, cancelTransfer(), canvas, canvasArea, canvasViewport, canvasWrapper, convertProject(), ctx (+32 more)
+Nodes (35): artboardStrip, canvas, canvasArea, canvasViewport, canvasWrapper, createNewScreenshot(), ctx, deviceDimensions (+27 more)
 
 ### Community 2 - "build"
 Cohesion: 0.06
 Nodes (33): build, appId, directories, dmg, files, linux, mac, productName (+25 more)
 
 ### Community 3 - "setupEventListeners"
-Cohesion: 0.08
-Nodes (50): addHeadlineLanguage(), addProjectLanguage(), addSubheadlineLanguage(), aiTranslateAll(), applyPositionPreset(), applyTranslations(), closeLanguagesModal(), createProject() (+42 more)
+Cohesion: 0.11
+Nodes (40): addProjectLanguage(), applyStyleToAll(), cancelTransfer(), convertProject(), createProject(), deleteProject(), duplicateProject(), duplicateScreenshot() (+32 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.07
@@ -149,8 +148,8 @@ Cohesion: 0.31
 Nodes (9): dismissMagicalTitlesTooltip(), generateMagicalTitles(), generateTitlesWithAnthropic(), generateTitlesWithGoogle(), generateTitlesWithOpenAI(), getScreenshotDataUrl(), hideMagicalTitlesDialog(), parseDataUrl() (+1 more)
 
 ### Community 9 - "getScreenshotSettings"
-Cohesion: 0.20
-Nodes (15): drawBackgroundToContext(), drawDeviceFrame(), drawDeviceFrameToContext(), drawNoiseToContext(), drawPopouts(), drawPopoutsToContext(), drawScreenshot(), drawScreenshotToContext() (+7 more)
+Cohesion: 0.18
+Nodes (17): drawBackgroundToContext(), drawDeviceFrame(), drawDeviceFrameToContext(), drawNoiseToContext(), drawOverlaysToContext(), drawPopouts(), drawPopoutsToContext(), drawScreenshot() (+9 more)
 
 ### Community 11 - "main.js"
 Cohesion: 0.24
@@ -169,12 +168,12 @@ Cohesion: 0.33
 Nodes (5): @kilocode/plugin, @opencode-ai/plugin, dependencies, @kilocode/plugin, @opencode-ai/plugin
 
 ### Community 16 - "elements-library.js"
-Cohesion: 0.12
-Nodes (24): initElementsPicker(), setOverlaySetting(), _analyzeSvgElement(), analyzeSvgStroke(), ELEMENT_CATEGORIES, ELEMENT_SWATCH_COLORS, _elementImageCache, ELEMENTS_LIBRARY (+16 more)
+Cohesion: 0.15
+Nodes (19): _analyzeSvgElement(), analyzeSvgStroke(), _elementImageCache, ELEMENTS_LIBRARY, fetchOnlineElementSvg(), getCustomSvgImage(), getElementDefinition(), getElementImage() (+11 more)
 
 ### Community 17 - "setupEventListeners"
-Cohesion: 0.23
-Nodes (15): addOverlay(), addShapeOverlay(), addSvgOverlay(), deleteOverlay(), drawOverlays(), drawOverlaysToContext(), getCanvasDimensions(), getCurrentScreenshot() (+7 more)
+Cohesion: 0.18
+Nodes (25): addOverlay(), addShapeOverlay(), addSvgOverlay(), applyCanvasZoomLayout(), deleteOverlay(), drawBackground(), drawNoise(), drawOverlays() (+17 more)
 
 ### Community 18 - "Main App HTML Shell"
 Cohesion: 0.67
@@ -189,8 +188,8 @@ Cohesion: 0.08
 Nodes (24): AI Translation, App Store Screenshot Generator, Apps Using This Project, Author, Backgrounds, Building locally, Credits, Device Mockups (+16 more)
 
 ### Community 25 - "switchProject"
-Cohesion: 0.23
-Nodes (23): _bg_average_rgb(), _check_2d_layout_overlap(), _check_font(), _check_hex(), _check_overlays_geometry_and_contrast(), _check_range(), _contrast_ratio(), decode_data_url() (+15 more)
+Cohesion: 0.20
+Nodes (27): _bg_average_rgb(), _check_2d_layout_overlap(), _check_font(), _check_hex(), _check_overlays_geometry_and_contrast(), _check_popouts_geometry(), _check_range(), _contrast_ratio() (+19 more)
 
 ### Community 26 - "Native `.screenshotproject` File Format Reference"
 Cohesion: 0.20
@@ -225,52 +224,48 @@ Cohesion: 0.29
 Nodes (6): 8-Point Acceptance Checklist, Option A: Automated Headless Verification (Recommended when Playwright/Chromium is available), Option B: Manual Verification in Screenshot Editor (Fallback when no headless browser is installed), Step 1: Automated Structural & Geometric Validation, Step 2: Live Screenshot Editor Import & Round-Trip Verification, Validation & Editor Import Verification Workflow
 
 ### Community 45 - "createNewScreenshot"
-Cohesion: 0.29
-Nodes (7): createNewScreenshot(), handleFiles(), handleFilesFromElectron(), processElectronFilesSequentially(), processElectronImageFile(), processFilesSequentially(), processImageFile()
+Cohesion: 0.38
+Nodes (7): aiTranslateAll(), setTranslateStatus(), showTranslateConfirmDialog(), translateAllText(), translateWithAnthropic(), translateWithGoogle(), translateWithOpenAI()
 
 ### Community 57 - "build_project.py"
 Cohesion: 0.08
-Nodes (49): _apply_point_to(), build_overlays(), build_project(), _choose_arrow_orientation(), compute_screenshot_rect(), crop_ui_breakout(), deep_merge(), encode_image_bytes() (+41 more)
+Nodes (51): _apply_point_to(), build_overlays(), build_popouts(), build_project(), _choose_arrow_orientation(), compute_screenshot_rect(), _compute_trimmed_norm_box(), crop_ui_breakout() (+43 more)
 
 ### Community 59 - "saveState"
-Cohesion: 0.31
-Nodes (10): applyCanvasZoomLayout(), fitAllArtboards(), getArtboardGap(), getPreviewScale(), scrollArtboardIntoView(), setCanvasZoom(), setupZoomControls(), stepCanvasZoom() (+2 more)
+Cohesion: 0.53
+Nodes (6): fitAllArtboards(), scrollArtboardIntoView(), setCanvasZoom(), setupZoomControls(), stepCanvasZoom(), updateZoomUI()
 
 ### Community 60 - "updateCanvas"
-Cohesion: 0.31
-Nodes (18): applyStyleToAll(), drawBackground(), drawNoise(), duplicateScreenshot(), getBackground(), importProjectFromFile(), init(), initSync() (+10 more)
+Cohesion: 0.11
+Nodes (30): addHeadlineLanguage(), addSubheadlineLanguage(), applyPositionPreset(), applyTranslations(), closeLanguagesModal(), fetchAllGoogleFonts(), getTextSettings(), initFontPicker() (+22 more)
 
 ### Community 61 - "5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce)"
-Cohesion: 0.40
-Nodes (5): 5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce), Gallery Cadence Rule for Overlays, Pattern A: Magnified UI Breakout Card (Breaks Past Phone Bezels — Pixel-Exact Auto-Anchoring), Pattern B: Magnified Bottom Input / Action Pill Breakout, Pattern C: Vector Callout Arrows & Accents (Built-In Library or Online Iconify API ONLY)
+Cohesion: 0.33
+Nodes (6): 5. Native Popouts, UI Breakouts & Curved Callout Arrows (Secret Sauce), Gallery Cadence Rule for Overlays, Native Popout Rendering Math (`drawPopoutsToContext()`), Pattern A: Native Magnified UI Popout (Card, Floating Button, or Badge — PREFERRED!), Pattern B: Magnified Bottom Input / Action Pill Popout, Pattern C: Vector Callout Arrows & Accents (Built-In Library or Online Iconify API ONLY)
 
 ### Community 62 - "Nested Object Schemas"
-Cohesion: 0.40
-Nodes (5): `BackgroundConfig`, Nested Object Schemas, `OverlayConfig` (Optional items inside `screenshot.overlays[]`), `ScreenshotConfig`, `TextConfig`
-
-### Community 63 - "4. 2D Device Rendering Math & Locked Studio Grid Recipes"
-Cohesion: 0.50
-Nodes (4): 4. 2D Device Rendering Math & Locked Studio Grid Recipes, Alternative 2D Recipes (Use only when appropriate for the app), Built-In Position Presets (`applyPositionPreset`), Recommended Primary Grid: `studio-full` (Locked Full-Phone Framing)
+Cohesion: 0.33
+Nodes (6): `BackgroundConfig`, Nested Object Schemas, `OverlayConfig` (Optional items inside `screenshot.overlays[]`), `PopoutConfig` (Items inside `slide.popouts[]`), `ScreenshotConfig`, `TextConfig`
 
 ## Knowledge Gaps
-- **225 isolated node(s):** `@kilocode/plugin`, `@opencode-ai/plugin`, `state`, `languageFlags`, `googleFonts` (+220 more)
+- **227 isolated node(s):** `@kilocode/plugin`, `@opencode-ai/plugin`, `state`, `languageFlags`, `googleFonts` (+222 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `setupEventListeners()` connect `setupEventListeners` to `app.js`, `removeProjectLanguage`, `language-utils.js`, `magical-titles.js`, `getScreenshotSettings`, `createNewScreenshot`, `elements-library.js`, `setupEventListeners`, `saveState`, `updateCanvas`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
-- **Why does `initElementsPicker()` connect `elements-library.js` to `app.js`, `setupEventListeners`, `updateCanvas`, `setupEventListeners`?**
+- **Why does `setupEventListeners()` connect `updateCanvas` to `app.js`, `setupEventListeners`, `removeProjectLanguage`, `language-utils.js`, `magical-titles.js`, `getScreenshotSettings`, `createNewScreenshot`, `setupEventListeners`, `saveState`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `initElementsPicker()` connect `setupEventListeners` to `app.js`, `setupEventListeners`, `updateCanvas`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
-- **Why does `handleTranslationFileSelect()` connect `language-utils.js` to `setupEventListeners`?**
+- **Why does `handleTranslationFileSelect()` connect `language-utils.js` to `updateCanvas`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `setupEventListeners()` (e.g. with `addOverlay()` and `closeLanguagesModal()`) actually correct?**
   _`setupEventListeners()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Deep-merge dictionaries without mutating inputs; lists replace wholesale.`, `Return height / width aspect ratio of an SVG string from its viewBox or width/he`, `Exact mirror of app.js drawScreenshotToContext() -> (left, top, width, height).` to the rest of the system?**
-  _239 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _243 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06553911205073996 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0728744939271255 - nodes in this community are weakly interconnected._
 - **Should `build` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

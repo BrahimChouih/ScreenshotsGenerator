@@ -31,6 +31,7 @@ import math
 import re
 import sys
 import urllib.parse
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -174,6 +175,33 @@ DEFAULT_OVERLAY: Dict[str, Any] = {
         "opacity": 45,
         "x": 0,
         "y": 18,
+    },
+}
+
+DEFAULT_POPOUT: Dict[str, Any] = {
+    "cropX": 25,
+    "cropY": 25,
+    "cropWidth": 30,
+    "cropHeight": 30,
+    "x": 70,
+    "y": 30,
+    "width": 30,
+    "rotation": 0,
+    "opacity": 100,
+    "cornerRadius": 12,
+    "shadow": {
+        "enabled": True,
+        "color": "#000000",
+        "blur": 30,
+        "opacity": 40,
+        "x": 0,
+        "y": 15,
+    },
+    "border": {
+        "enabled": True,
+        "color": "#ffffff",
+        "width": 3,
+        "opacity": 100,
     },
 }
 
@@ -728,6 +756,131 @@ def build_overlays(
     return built
 
 
+def _compute_trimmed_norm_box(
+    img_path: Path,
+    crop_box: List[float],
+    trim_margin: bool = False,
+) -> Tuple[float, float, float, float]:
+    """Convert cropBox [x0, y0, x1, y1] (normalized 0..1 or pixels) to normalized [nx0, ny0, nx1, ny1]."""
+    if not isinstance(crop_box, (list, tuple)) or len(crop_box) != 4:
+        raise ValueError("popout cropBox must be a 4-element list [x0, y0, x1, y1]")
+    x0, y0, x1, y1 = [float(v) for v in crop_box]
+
+    if not trim_margin and max(abs(x0), abs(y0), abs(x1), abs(y1)) <= 1.0:
+        return (
+            max(0.0, min(1.0, x0)),
+            max(0.0, min(1.0, y0)),
+            max(0.0, min(1.0, x1)),
+            max(0.0, min(1.0, y1)),
+        )
+
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise RuntimeError(
+            "Pillow (PIL) is required for pixel cropBox or trimMargin on popouts."
+        ) from exc
+
+    im = Image.open(img_path)
+    w, h = im.size
+    if max(abs(x0), abs(y0), abs(x1), abs(y1)) <= 1.0:
+        px0 = max(0, min(w, int(round(x0 * w))))
+        py0 = max(0, min(h, int(round(y0 * h))))
+        px1 = max(0, min(w, int(round(x1 * w))))
+        py1 = max(0, min(h, int(round(y1 * h))))
+    else:
+        px0 = max(0, min(w, int(round(x0))))
+        py0 = max(0, min(h, int(round(y0))))
+        px1 = max(0, min(w, int(round(x1))))
+        py1 = max(0, min(h, int(round(y1))))
+
+    if trim_margin:
+        cropped = im.crop((px0, py0, px1, py1))
+        trimmed = trim_uniform_margin(cropped)
+        # Estimate symmetric trim delta if trimmed shrank the crop
+        tw, th = trimmed.size
+        dw = (px1 - px0) - tw
+        dh = (py1 - py0) - th
+        if dw > 0:
+            px0 += dw // 2
+            px1 = px0 + tw
+        if dh > 0:
+            py0 += dh // 2
+            py1 = py0 + th
+
+    return (px0 / w, py0 / h, px1 / w, py1 / h)
+
+
+def build_popouts(
+    raw_popouts: List[Dict[str, Any]],
+    source_image: Optional[Path] = None,
+    canvas_dims: Tuple[int, int] = (1320, 2868),
+    ss_rect: Optional[Tuple[float, float, float, float]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Build native Screenshot Editor `popouts[]` entries (live-cropped from the slide's
+    source screenshot with zero duplicated PNG bytes).
+
+    Supports either explicit `cropX`/`cropY`/`cropWidth`/`cropHeight` (0..100%)
+    OR `cropBox: [x0, y0, x1, y1]` (0..1 fractions) with optional `trimMargin: true`,
+    `anchorToCrop: true` (default when x/y/width omitted), `magnify` (default 1.24),
+    and `offsetX`/`offsetY` (% of canvas).
+    """
+    built: List[Dict[str, Any]] = []
+    cw, ch = canvas_dims
+
+    for item in raw_popouts:
+        if not isinstance(item, dict):
+            raise ValueError("Each popout entry must be an object.")
+        p = deep_merge(DEFAULT_POPOUT, item)
+        p["id"] = str(item.get("id") or uuid.uuid4())
+
+        if "cropBox" in item:
+            if source_image is None:
+                raise ValueError("Popout specifies 'cropBox' without a slide source image.")
+            nx0, ny0, nx1, ny1 = _compute_trimmed_norm_box(
+                source_image,
+                item["cropBox"],
+                trim_margin=bool(item.get("trimMargin", False)),
+            )
+            p["cropX"] = round(nx0 * 100.0, 2)
+            p["cropY"] = round(ny0 * 100.0, 2)
+            p["cropWidth"] = round(max(5.0, min(100.0 - p["cropX"], (nx1 - nx0) * 100.0)), 2)
+            p["cropHeight"] = round(max(5.0, min(100.0 - p["cropY"], (ny1 - ny0) * 100.0)), 2)
+
+        anchor = item.get("anchorToCrop")
+        if anchor is None:
+            anchor = ("x" not in item) or ("y" not in item) or ("width" not in item)
+
+        if anchor and ss_rect is not None:
+            crop_x = float(p["cropX"])
+            crop_y = float(p["cropY"])
+            crop_w = float(p["cropWidth"])
+            crop_h = float(p["cropHeight"])
+
+            if "width" not in item:
+                magnify = float(item.get("magnify", 1.24))
+                nat_w = (crop_w / 100.0) * ss_rect[2]
+                auto_w = (nat_w * magnify / cw) * 100.0
+                p["width"] = round(max(5.0, min(130.0, auto_w)), 1)
+
+            off_x = float(item.get("offsetX", 0.0)) / 100.0 * cw
+            off_y = float(item.get("offsetY", 0.0)) / 100.0 * ch
+            target_cx = ss_rect[0] + ((crop_x + crop_w / 2.0) / 100.0) * ss_rect[2] + off_x
+            target_cy = ss_rect[1] + ((crop_y + crop_h / 2.0) / 100.0) * ss_rect[3] + off_y
+
+            if "x" not in item or item.get("anchorToCrop") is True:
+                p["x"] = round(max(0.0, min(100.0, (target_cx / cw) * 100.0)), 1)
+            if "y" not in item or item.get("anchorToCrop") is True:
+                p["y"] = round(max(0.0, min(100.0, (target_cy / ch) * 100.0)), 1)
+
+        for helper_key in ("cropBox", "trimMargin", "anchorToCrop", "magnify", "offsetX", "offsetY"):
+            p.pop(helper_key, None)
+
+        built.append(p)
+    return built
+
+
 def build_project(
     spec: Dict[str, Any],
     base_dir: Path,
@@ -852,6 +1005,15 @@ def build_project(
         # Text
         txt = normalize_text_block(default_txt, slide, current_lang, project_langs)
 
+        # Popouts (native live-cropped magnified UI breakouts)
+        raw_popouts = slide.get("popouts") or []
+        popouts = build_popouts(
+            raw_popouts,
+            source_image=primary_source_path,
+            canvas_dims=canvas_dims,
+            ss_rect=ss_rect,
+        )
+
         screenshots.append(
             {
                 "name": slide_name,
@@ -860,6 +1022,7 @@ def build_project(
                 "background": bg,
                 "screenshot": ss,
                 "text": txt,
+                "popouts": popouts,
                 "overrides": {},
             }
         )
@@ -890,6 +1053,7 @@ def build_project(
                 "background": default_bg,
                 "screenshot": default_ss,
                 "text": default_txt,
+                "popouts": [],
             },
         },
     }

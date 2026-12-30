@@ -390,6 +390,113 @@ def _validate_screenshot_settings(
                 _check_hex(oshadow.get("color"), f"{op}.shadow.color", errors)
 
 
+def _validate_popouts(
+    popouts: Any,
+    prefix: str,
+    errors: List[str],
+    warnings: List[str],
+) -> None:
+    if popouts is None:
+        return
+    if not isinstance(popouts, list):
+        errors.append(f"{prefix}: expected array")
+        return
+
+    for k, p in enumerate(popouts):
+        pp = f"{prefix}[{k}]"
+        if not isinstance(p, dict):
+            errors.append(f"{pp}: must be an object")
+            continue
+        if not isinstance(p.get("id"), str) or not p["id"].strip():
+            errors.append(f"{pp}.id: expected non-empty string UUID")
+
+        _check_range(p.get("cropX"), 0, 95, f"{pp}.cropX", errors, warnings)
+        _check_range(p.get("cropY"), 0, 95, f"{pp}.cropY", errors, warnings)
+        _check_range(p.get("cropWidth"), 5, 100, f"{pp}.cropWidth", errors, warnings)
+        _check_range(p.get("cropHeight"), 5, 100, f"{pp}.cropHeight", errors, warnings)
+        if _is_num(p.get("cropX")) and _is_num(p.get("cropWidth")) and p["cropX"] + p["cropWidth"] > 100.5:
+            warnings.append(f"{pp}: cropX ({p['cropX']}) + cropWidth ({p['cropWidth']}) exceeds 100%")
+        if _is_num(p.get("cropY")) and _is_num(p.get("cropHeight")) and p["cropY"] + p["cropHeight"] > 100.5:
+            warnings.append(f"{pp}: cropY ({p['cropY']}) + cropHeight ({p['cropHeight']}) exceeds 100%")
+
+        _check_range(p.get("x"), 0, 100, f"{pp}.x", errors, warnings)
+        _check_range(p.get("y"), 0, 100, f"{pp}.y", errors, warnings)
+        _check_range(p.get("width"), 5, 130, f"{pp}.width", errors, warnings)
+        _check_range(p.get("rotation", 0), -180, 180, f"{pp}.rotation", errors, warnings)
+        _check_range(p.get("opacity", 100), 0, 100, f"{pp}.opacity", errors, warnings)
+        _check_range(p.get("cornerRadius", 12), 0, 50, f"{pp}.cornerRadius", errors, warnings)
+
+        shadow = p.get("shadow")
+        if not isinstance(shadow, dict):
+            errors.append(f"{pp}.shadow: missing shadow object")
+        else:
+            if not isinstance(shadow.get("enabled"), bool):
+                errors.append(f"{pp}.shadow.enabled: expected boolean")
+            _check_hex(shadow.get("color"), f"{pp}.shadow.color", errors)
+            _check_range(shadow.get("blur"), 0, 100, f"{pp}.shadow.blur", errors, warnings)
+            _check_range(shadow.get("opacity"), 0, 100, f"{pp}.shadow.opacity", errors, warnings)
+            _check_range(shadow.get("x"), -50, 50, f"{pp}.shadow.x", errors, warnings)
+            _check_range(shadow.get("y"), -50, 50, f"{pp}.shadow.y", errors, warnings)
+
+        border = p.get("border")
+        if not isinstance(border, dict):
+            errors.append(f"{pp}.border: missing border object")
+        else:
+            if not isinstance(border.get("enabled"), bool):
+                errors.append(f"{pp}.border.enabled: expected boolean")
+            _check_hex(border.get("color"), f"{pp}.border.color", errors)
+            _check_range(border.get("width"), 0, 20, f"{pp}.border.width", errors, warnings)
+            _check_range(border.get("opacity"), 0, 100, f"{pp}.border.opacity", errors, warnings)
+
+
+def _check_popouts_geometry(
+    slide_idx: int,
+    dims: Tuple[int, int],
+    img_dims: Optional[Tuple[int, int]],
+    popouts: Any,
+    text_zone: Optional[Tuple[float, float]],
+    warnings: List[str],
+) -> None:
+    if not isinstance(popouts, list) or not popouts or img_dims is None:
+        return
+    cw, ch = dims
+    iw, ih = img_dims
+
+    for k, p in enumerate(popouts):
+        if not isinstance(p, dict):
+            continue
+        if not all(_is_num(p.get(f)) for f in ("cropWidth", "cropHeight", "x", "y", "width")):
+            continue
+        sw = (float(p["cropWidth"]) / 100.0) * iw
+        sh = (float(p["cropHeight"]) / 100.0) * ih
+        if sw <= 0 or sh <= 0:
+            continue
+
+        disp_w = cw * (float(p["width"]) / 100.0)
+        disp_h = disp_w * (sh / sw)
+        cx = cw * (float(p["x"]) / 100.0)
+        cy = ch * (float(p["y"]) / 100.0)
+        left = cx - disp_w / 2.0
+        right = cx + disp_w / 2.0
+        top = cy - disp_h / 2.0
+        bottom = cy + disp_h / 2.0
+        label = f"Slide {slide_idx + 1} popout[{k}]"
+
+        if left < -20 or right > cw + 20 or top < -20 or bottom > ch + 20:
+            warnings.append(
+                f"{label}: bounding box ({left:.0f},{top:.0f}..{right:.0f},{bottom:.0f}) "
+                f"extends outside {cw}x{ch} canvas; check x/y/width."
+            )
+
+        if text_zone is not None:
+            t_top, t_bot = text_zone
+            if top < t_bot and bottom > t_top:
+                warnings.append(
+                    f"{label}: vertical span ({top / ch * 100:.1f}%..{bottom / ch * 100:.1f}%) "
+                    f"overlaps headline text zone ({t_top / ch * 100:.1f}%..{t_bot / ch * 100:.1f}%)."
+                )
+
+
 def _validate_text(
     txt: Any,
     prefix: str,
@@ -810,6 +917,7 @@ def validate_project_data(data: Any) -> Tuple[List[str], List[str], List[Dict[st
             errors,
             warnings,
         )
+        _validate_popouts(slide.get("popouts"), f"{prefix}.popouts", errors, warnings)
 
         text_zone: Optional[Tuple[float, float]] = None
         if (
@@ -828,6 +936,7 @@ def validate_project_data(data: Any) -> Tuple[List[str], List[str], List[Dict[st
             _check_overlays_geometry_and_contrast(
                 idx, dims, slide.get("background") or {}, slide["screenshot"], text_zone, warnings
             )
+        _check_popouts_geometry(idx, dims, primary_img_dims, slide.get("popouts"), text_zone, warnings)
 
         headline_preview = ""
         if isinstance(slide.get("text"), dict) and isinstance(slide["text"].get("headlines"), dict):
