@@ -143,29 +143,46 @@ const y = (dims.height - imgHeight) * (ol.y / 100);
 const radius = ol.cornerRadius * (imgWidth / 400);
 ```
 
-### Pattern A: Magnified UI Breakout Card (Breaks Past Phone Bezels)
+### Pattern A: Magnified UI Breakout Card (Breaks Past Phone Bezels — Pixel-Exact Auto-Anchoring)
 
-Crop a high-value UI widget (e.g., result photo card, chart card, metric card, summary panel) from the raw screenshot using `cropBox: [x0, y0, x1, y1]` (measured with `scripts/inspect_screenshot.py --grid-out`):
-- **`scale`**: `78`–`84` (strictly wider than the `~68%–71%` phone frame so it dramatically overlaps both left and right edges!)
-- **`x`**: `50` (horizontally centered over the phone)
-- **`y`**: align vertically over the widget's natural position on the phone (`y ≈ 38–55` for upper/mid cards)
-- **`cornerRadius`**: `14`–`22` (clean card corners)
-- **`shadow`**: `{ enabled: true, color: "#000000", blur: 40, opacity: 45, x: 0, y: 18 }` (deep floating elevation!)
+1. Detect card boundaries automatically AND inspect the fine grid:
+   `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --detect-cards --grid-out /tmp/grid.png`
+2. Preview-crop and visually inspect the cropped PNG BEFORE building:
+   `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --preview-crop x0,y0,x1,y1 --trim-margin --crop-out /tmp/crop.png`
+   Verify with your file-reading tool that no text/rounded corners are sliced and no stray pixels from adjacent UI rows appear.
+3. In `campaign-spec.json`, **let `build_project.py` auto-anchor the breakout directly over its exact UI widget**:
+   - Pass `"cropBox": [x0, y0, x1, y1]`, `"trimMargin": true`, `"anchorToCrop": true` (default when `x`/`y` omitted), and `"magnify": 1.22` (or explicit `scale: 78–86` for full-width cards).
+   - `build_project.py` computes the widget's exact canvas center `(ss_left + cx * ss_w, ss_top + cy * ss_h)` and solves exact Screenshot Editor `ol.x` / `ol.y` percentages so the breakout NEVER drifts off-target!
+   - **`cornerRadius`**: `14`–`22` (clean card corners).
+   - **`shadow`**: `{ enabled: true, color: "#000000", blur: 40, opacity: 45, x: 0, y: 18 }`.
 
 ### Pattern B: Magnified Bottom Input / Action Pill Breakout
 
-Crop a bottom chat input bar, search bar, or primary CTA bar from the raw screenshot:
-- **`scale`**: `88`–`92` (bold, full-width floating pill extending well beyond both phone sides!)
-- **`x`**: `50`, **`y`**: `93`–`96`
-- **`cornerRadius`**: `40`–`60` (smooth pill silhouette)
+Crop a bottom chat input bar, search bar, or primary CTA bar using the same `--detect-cards` + `--preview-crop` workflow:
+- **`anchorToCrop`**: `true`, **`trimMargin`**: `true`, **`scale`**: `86`–`92` (bold floating pill extending cleanly past both phone sides, automatically centered at the exact bottom bar vertical position!)
+- **`cornerRadius`**: `40`–`56` (smooth pill silhouette)
 - **`shadow`**: `{ enabled: true, color: "#000000", blur: 45, opacity: 50, x: 0, y: 20 }`
 
-### Pattern C: Curved Attention Callout Arrow Overlay
+### Pattern C: Vector Callout Arrows & Accents (Built-In Library or Online Iconify API ONLY)
 
-Highlight a key action button, FAB, highlighted row, or breakout widget using `build_project.py`'s built-in `arrow` renderer (4×-supersampled anti-aliased Bezier curve on a transparent PNG):
-- **CRITICAL EDITOR BUG TO AVOID**: Screenshot Editor's `drawOverlays()` draws a **solid black filled rounded rectangle** whenever `ol.shadow.enabled === true`. For any transparent PNG (arrows, stickers, cutout icons), **`shadow.enabled` MUST be `false` and `cornerRadius` MUST be `0`**! Instead, enable `"softShadow": true` inside the `arrow` spec so the soft drop shadow is baked cleanly into the transparent PNG alpha channel!
-- **Color choice**: Pick a high-contrast accent color that pops unmistakably against both the UI and background (never assume one fixed color for all apps — e.g., bold crimson `#ff1e1e` on cool teal/blue/dark UIs, bright amber `#ffb703` on deep indigo/purple, crisp white `#ffffff` or emerald `#10b981` on warm red/orange).
-- **Placement**: Size `scale: 28–42`, position cleanly with `x`/`y` so the tail originates from open space or a related label and the tip lands cleanly just beside (not obscuring!) the target button or widget.
+**NEVER** bake raster PNG arrows. Always use native editable vector overlays (`type: "shape"` or `type: "svg"` with `"iconify"`) so users can drag, recolor, and adjust stroke thickness in Screenshot Editor:
+
+- **Recommended Built-In Library Arrows (`type: "shape"`)**:
+  - `arrow-curved-up` (classic smooth swoosh, `strokeWidth: 7.5–9`)
+  - `arrow-loop` (playful hand-drawn loop, `strokeWidth: 7–8.5`)
+  - `arrow-dashed-curve` (step/flow callout, `strokeWidth: 7–8.5`)
+  - `arrow-straight` (bold solid pointer)
+- **Recommended Verified Online Iconify Arrows (`type: "svg"`, `"iconify": "..."`)**:
+  - Bold curved (Phosphor): `ph:arrow-bend-right-down-bold`, `ph:arrow-bend-left-down-bold`, `ph:arrow-bend-down-right-bold`, `ph:arrow-bend-down-left-bold`, `ph:arrow-bend-up-right-bold`, `ph:arrow-bend-up-left-bold`, `ph:arrow-bend-right-up-bold`, `ph:arrow-bend-left-up-bold`
+  - Clean stroke curved (Tabler / Lucide): `tabler:arrow-curve-right`, `tabler:arrow-curve-left`, `lucide:corner-down-right`, `lucide:corner-down-left`, `lucide:corner-up-right`, `lucide:corner-up-left` (set `strokeWidth: 8–10` for bold readability!)
+  - Discover more live with `python3 <SKILL_DIR>/scripts/inspect_screenshot.py --search-iconify "arrow-bend"`.
+- **Exact Arrow Placement via `pointTo` (NEVER Guess `x`/`y`/`rotation`!)**:
+  - Pass `"pointTo": { "screenshot": [u, v], "from": "top-left" | "top-right" | "bottom-left" | "bottom-right" | "left" | "right", "gapPx": 20 }` (or `"canvas": [cx, cy]`).
+  - `build_project.py` picks the cleanest `flipX`/`flipY`/`rotation` and solves exact `x`/`y` so the arrowhead tip lands precisely `gapPx` away from the target UI button/card without obscuring it!
+- **Eye-Catching Color Palette (Mandatory High-Contrast Pop)**:
+  - **Dark / saturated / cool backgrounds** (navy, teal, emerald, purple, charcoal, crimson): `#FFD60A` (Electric Yellow — #1 attention magnet), `#FFFFFF` (Crisp White), `#00F0FF` (Electric Cyan), `#B8FF2C` (Neon Lime).
+  - **Light / white / pastel / warm backgrounds**: `#FF2D55` (Electric Coral-Pink), `#FF3B30` (Vivid Red), `#FF6B00` (Electric Orange), `#007AFF` (Vivid Cobalt).
+  - **Alpha-aware drop shadow**: Vector overlays (`shape` and `svg`) render real alpha-aware drop shadows (NOT opaque boxes!). Keep `shadow: { enabled: true, color: "#000000", blur: 18, opacity: 45, x: 0, y: 6 }` on callout arrows so bright yellow/white arrows stay razor-sharp even where they cross white app UI!
 
 ### Gallery Cadence Rule for Overlays
 - **DO** use breakout pop-outs + callout arrows on **1–2 key feature slides** (e.g., Slide 2 and Slide 4).

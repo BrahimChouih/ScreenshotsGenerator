@@ -23,8 +23,11 @@ The validator verifies every contract enforced by Screenshot Editor:
    - All hex colors are 6-digit `#rrggbb` (required by `<input type="color">` and `drawScreenshotToContext`).
    - Text `position` is `"top"` or `"bottom"`, weights are valid strings (`"300"`–`"900"`), and font strings match system fonts or `"'Font Name', ..."`.
    - Overlays use `imageSrc` (decodable base64 Data URL) and do not contain raw `image` objects.
-6. **Layout & Overlap Heuristics**:
+6. **Layout, Overlay Placement & Contrast Heuristics**:
    - Estimates headline bounding box vs 2D screenshot bounding box on the target canvas and warns if text is likely to collide with the device mockup or exceed UI slider bounds.
+   - Checks every overlay's exact canvas bounding box for off-canvas clipping and headline collisions.
+   - Checks vector overlay (`shape`/`svg`) WCAG contrast against the slide background so dull/low-contrast arrow colors are caught automatically.
+   - Flags baked transparent PNG arrows/icons and recommends native `type: "shape"` or Iconify `type: "svg"` overlays.
 
 Fix every reported error (exit code != 0) and inspect any warnings before proceeding.
 

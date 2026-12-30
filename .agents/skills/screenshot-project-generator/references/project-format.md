@@ -382,27 +382,25 @@ Instead of manually base64-encoding images into JSON, author a concise campaign 
       "overlays": [
         {
           "name": "hero-card-breakout.png",
-          "cropBox": [0.05, 0.14, 0.95, 0.44],
-          "scale": 80,
-          "x": 50,
-          "y": 44,
+          "cropBox": [0.05, 0.18, 0.95, 0.44],
+          "trimMargin": true,
+          "anchorToCrop": true,
+          "magnify": 1.24,
           "cornerRadius": 18,
           "shadow": { "enabled": true, "color": "#000000", "blur": 40, "opacity": 45, "x": 0, "y": 18 }
         },
         {
-          "name": "cta-arrow.png",
-          "arrow": {
-            "from": [0.12, 0.25],
-            "to": [0.84, 0.84],
-            "curve": -0.42,
-            "color": "#ff1e1e",
-            "strokeWidth": 22,
-            "headLength": 76,
-            "softShadow": true
+          "type": "svg",
+          "iconify": "ph:arrow-bend-right-down-bold",
+          "name": "cta-arrow",
+          "fillColor": "#FFD60A",
+          "scale": 18,
+          "pointTo": {
+            "screenshot": [0.80, 0.78],
+            "from": "top-left",
+            "gapPx": 20
           },
-          "scale": 34,
-          "x": 74,
-          "y": 82
+          "shadow": { "enabled": true, "color": "#000000", "blur": 18, "opacity": 45, "x": 0, "y": 6 }
         }
       ]
     }
@@ -414,8 +412,8 @@ Instead of manually base64-encoding images into JSON, author a concise campaign 
 
 - **Two-tier headlines**: Setting both `headline` (giant verb) and `subheadline` (connected continuation) automatically sets `subheadlineEnabled: true` unless explicitly overridden.
 - **Presets**: Optional `"preset"` per slide (`"studio-full"`, `"centered"`, `"bleed-bottom"`, `"bleed-top"`, `"float-center"`, `"tilt-left"`, `"tilt-right"`, `"perspective"`, `"float-bottom"`).
-- **UI Breakout Crop Overlays**: Pass `"cropBox": [x0, y0, x1, y1]` (normalized `0.0..1.0` fractions of the slide's raw image, or `"cropFrom": "other.png"` to crop another image). Measure exact bounds first with `scripts/inspect_screenshot.py <image> --grid-out /tmp/grid.png`.
-- **Curved Callout Arrow Overlays**: Pass `"arrow": { "from": [x0, y0], "to": [x1, y1], "curve": -0.4, "color": "#rrggbb", "strokeWidth": 22, "headLength": 76, "softShadow": true }`. `build_project.py` renders a 4×-supersampled transparent PNG into `imageSrc` and enforces `shadow.enabled: false` and `cornerRadius: 0` so Screenshot Editor never paints a solid black box behind the arrow.
+- **UI Breakout Crop Overlays**: Pass `"cropBox": [x0, y0, x1, y1]` (normalized `0.0..1.0` fractions of the slide's raw image, or `"cropFrom": "other.png"` to crop another image), `"trimMargin": true` (trims uniform outer gutter strips), and `"anchorToCrop": true` *(default when `x`/`y` omitted)* + `"magnify": 1.24` (auto-solves exact `scale`, `x`, and `y` so the breakout lands dead-center over its exact widget on the phone). Detect cards and verify crops first with `scripts/inspect_screenshot.py <image> --detect-cards --grid-out /tmp/grid.png` and `--preview-crop x0,y0,x1,y1 --trim-margin --crop-out /tmp/crop.png`.
+- **Native Vector Arrow & Icon Overlays (Built-In Library or Iconify API ONLY)**: Pass `"type": "shape"` + `"shapeId"` (e.g. `arrow-curved-up`, `arrow-loop`, `arrow-dashed-curve`, `arrow-straight`) OR `"type": "svg"` + `"iconify": "prefix:name"` (e.g. `ph:arrow-bend-right-down-bold`, `lucide:corner-down-right`, `tabler:arrow-curve-right`). Use `"pointTo": { "screenshot": [u, v], "from": "top-left" | "top-right" | "bottom-left" | "bottom-right" | "left" | "right", "gapPx": 20 }` to auto-compute exact `x`, `y`, `flipX`, `flipY`, and `rotation` so the arrow tip lands cleanly beside the target UI element! (Baked raster PNG `"arrow"` specs are rejected.)
 - **Multi-language campaigns**: Pass `"localizedImages": { "en": "raw/home_en.png", "de": "raw/home_de.png" }`, `"headlines": { "en": "...", "de": "..." }`, and `"subheadlines": { "en": "...", "de": "..." }` per slide.
-- Relative image paths resolve against `--base-dir` (or the spec JSON's directory by default).
+- Relative image paths resolve against `--spec`'s parent directory.
 

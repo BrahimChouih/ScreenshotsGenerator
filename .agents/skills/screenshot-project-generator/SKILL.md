@@ -106,20 +106,35 @@ Read [`references/design-capabilities.md`](./references/design-capabilities.md) 
    - Use ONE bold geometric/rounded display font family across all slides matching the app's personality (e.g., `'Nunito', sans-serif`, `'Rubik', sans-serif`, `'Plus Jakarta Sans', sans-serif`, `'Outfit', sans-serif`, `'Montserrat', sans-serif`, or `'SF Pro Rounded', -apple-system`), formatted strictly as `"'Font Name', sans-serif"` for Google Fonts.
    - Calibrate the two-tier text scale proportionally to canvas width (`headlineSize ≈ 13.5–14.5%` of width, `subheadlineSize ≈ 7.3–7.8%` of width, `offsetY: 4.5–5.5`, `lineHeight: 142–150`, `subheadlineOpacity: 100`, crisp WCAG contrast).
    - Lock consistent full-device framing across the gallery (`preset: "studio-full"` → `scale: 71–74`, `x: 50`, `y: 94–97`, `cornerRadius: 46–54`, sleek bezel `frame: { enabled: true, color: "#1d1d1f", width: 8–10, opacity: 90–100 }`, soft shadow) so the entire phone silhouette—including its rounded bottom edge—sits cleanly below the two-tier headline with generous breathing room and zero overlap! (Use `bleed-bottom` or `use3D: true` only when it genuinely fits the app's layout better.)
-3. **Strategic UI Breakout Pop-Outs & Curved Callout Arrows (Native Editable Overlays)**:
-   - On **1–2 key feature slides** (never every slide — keep Slide 1 and alternating breather slides clean!), elevate the visual depth using native Screenshot Editor `overlays[]`:
-     - **Magnified UI Breakout Card / Input Pill**:
-       1. Run `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --grid-out /tmp/grid_slideN.png` and inspect `/tmp/grid_slideN.png` with your file-reading tool to read the **exact** normalized `[x0, y0, x1, y1]` bounds of the hero card, chart, or bottom input bar (never guess crop coordinates!).
-       2. Add a `cropBox` overlay in `campaign-spec.json` with `scale: 78–92` (wider than the `~70%` phone width so it **breaks cleanly past both left and right phone bezels**), `x: 50`, `y` anchored cleanly over its UI zone, matching `cornerRadius` (`16–24` for cards, `42–56` for pills), and a deep floating drop shadow (`blur: 40–45`, `opacity: 45–50`, `y: 18–20`).
-       3. Delete `/tmp/grid_slideN.png` once measured.
-     - **Curved Attention Callout Arrow (Optional, High Impact)**:
-       - When highlighting a specific button, FAB, metric, or breakout pill (or teasing the next slide's feature), add an `arrow` overlay in `campaign-spec.json` (`from`, `to`, `curve`, high-contrast accent `color` suited to the app's palette, `strokeWidth`, `softShadow: true`).
-       - `build_project.py` renders a smooth 4×-supersampled transparent PNG and **automatically enforces `shadow.enabled: false` and `cornerRadius: 0`** (preventing Screenshot Editor's solid-black shadow rectangle behind transparent PNGs!).
-     - **Vector Shapes, Custom SVGs & Online Iconify Elements (`type: "shape"` / `type: "svg"`)**:
-       - Use native vector overlays in `overlays[]` for crisp, recolorable accents (flashes, sparkles, 5-star ratings, badges, ribbons, arrows, or custom brand SVGs) with adjustable `strokeWidth` (`0`–`24`, supporting both stroke thickness on line shapes/SVGs and outlines on filled shapes/SVGs) and alpha-aware drop shadows:
-         - Built-in library shape: `{ "type": "shape", "shapeId": "arrow-curved-up", "fillColor": "#FFD60A", "strokeWidth": 7, "scale": 24, "x": 84, "y": 24 }`
-         - Custom inline SVG or local `.svg`: `{ "type": "svg", "svgContent": "<svg ...>...</svg>", "useCustomColor": true, "fillColor": "#FFFFFF", "strokeWidth": 8 }` (or `"svgFile": "./badge.svg"` in `campaign-spec.json`)
-         - Online Iconify icon embedded offline at build time: `{ "type": "svg", "iconify": "lucide:arrow-up-right", "fillColor": "#FFD60A", "strokeWidth": 8 }` (`build_project.py` fetches the SVG and embeds `svgContent` inline so the `.screenshotproject` stays 100% self-contained).
+3. **Strategic UI Breakout Pop-Outs & Vector Callout Elements (Native Editable Overlays)**:
+   - On **1–2 key feature slides** (never every slide — keep Slide 1 and alternating breather slides clean!), elevate visual depth using native Screenshot Editor `overlays[]`:
+     - **Pixel-Exact UI Breakout Card / Input Pill (NEVER Guess Crop Bounds or Placement!)**:
+       1. Run `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --detect-cards --grid-out /tmp/grid_slideN.png` and inspect `/tmp/grid_slideN.png` with your file-reading tool. Use the detected card bands + the fine 2%/5%/10% grid to determine exact `[x0, y0, x1, y1]` bounds.
+       2. **Mandatory crop verification before building**: Run `python3 <SKILL_DIR>/scripts/inspect_screenshot.py <raw_img> --preview-crop x0,y0,x1,y1 --trim-margin --crop-out /tmp/crop_slideN.png` and visually inspect `/tmp/crop_slideN.png` with your file-reading tool! Confirm zero sliced text/corners and zero stray strips from neighboring UI rows; tighten `cropBox` until the card is razor-clean.
+       3. In `campaign-spec.json`, **omit manual `x`/`y` (or set `"anchorToCrop": true`)** and pass `"trimMargin": true` + `"magnify": 1.22` (or explicit `scale: 78–90` for full-width cards / `88–92` for bottom pills). `build_project.py` automatically maps the cropped card's exact center on the phone onto exact Screenshot Editor `x`/`y` percentages so the breakout lands **dead-center right over the exact UI widget it magnifies** (breaking cleanly past the phone bezels!). Use `"offsetX"` / `"offsetY"` (in % of canvas) only for deliberate slight nudges.
+       4. Delete `/tmp/grid_slideN.png` and `/tmp/crop_slideN.png` once verified.
+     - **Vector Callout Arrows, Sparkles & Badges (STRICTLY Built-In Library or Online Iconify API — NEVER Baked PNGs!)**:
+       - **NEVER** draw or embed raster PNG arrows or icons (`"arrow"` spec is forbidden). Always use native editable vector overlays (`type: "shape"` from `elements-library.js`, or `type: "svg"` fetched live from the **Iconify API** via `"iconify": "prefix:name"`):
+         - **Built-in library arrows**: `arrow-curved-up`, `arrow-loop`, `arrow-dashed-curve`, `arrow-straight` (with adjustable `strokeWidth: 7–9.5` so arrows read boldly at App Store thumbnail size).
+         - **Online Iconify API icons/arrows**: Search with `python3 <SKILL_DIR>/scripts/inspect_screenshot.py --search-iconify "arrow-bend"` (or `"arrow-curve"`, `"sparkle"`, etc.). Verified crisp arrows: `ph:arrow-bend-right-down-bold`, `ph:arrow-bend-left-down-bold`, `ph:arrow-bend-down-right-bold`, `ph:arrow-bend-down-left-bold`, `ph:arrow-bend-up-right-bold`, `ph:arrow-bend-up-left-bold`, `lucide:corner-down-right`, `lucide:corner-down-left`, `tabler:arrow-curve-right`, `tabler:arrow-curve-left`. `build_project.py` fetches and embeds the SVG inline as `svgContent` so the `.screenshotproject` stays 100% self-contained.
+       - **Exact Arrow Placement (`pointTo` — NEVER Guess Arrow `x`/`y`/`rotation`!)**:
+         - Always use `pointTo` in `campaign-spec.json`:
+           ```json
+           {
+             "type": "shape",
+             "shapeId": "arrow-curved-up",
+             "fillColor": "#FFD60A",
+             "strokeWidth": 8,
+             "scale": 18,
+             "pointTo": { "screenshot": [0.82, 0.74], "from": "top-left", "gapPx": 20 }
+           }
+           ```
+           (Or `"type": "svg", "iconify": "ph:arrow-bend-right-down-bold"` with the same `pointTo`!) `build_project.py` automatically selects the optimal `flipX`/`flipY`/`rotation` and solves exact `x`/`y` so the arrowhead tip lands cleanly `gapPx` beside the exact target UI element without covering it!
+       - **Eye-Catching Color & Shadow Rules (Mandatory)**:
+         - Pick a high-contrast electric accent color that pops immediately against BOTH the slide background gradient AND the local app UI (never dull or tone-on-tone!):
+           - On dark / deep / teal / blue / purple / green backgrounds: **Electric Yellow `#FFD60A`** (highest eye-catch), **Pure Crisp White `#FFFFFF`**, **Electric Cyan `#00F0FF`**, or **Neon Lime `#B8FF2C`**.
+           - On bright / white / warm / pastel backgrounds: **Electric Coral `#FF2D55`**, **Vivid Red-Orange `#FF3B30`**, **Bold Amber `#FF6B00`**, or **Vivid Cobalt `#007AFF`**.
+         - Always keep a crisp alpha-aware drop shadow enabled (`shadow: { enabled: true, color: "#000000", blur: 18, opacity: 45, x: 0, y: 6 }`) on vector callout arrows/icons so they lift cleanly off both dark gradients and light phone UIs.
        - Every breakout card, arrow, shape, and SVG stays 100% movable (including direct mouse drag-and-drop on the canvas), resizable, recolorable, thickness-adjustable, and deletable in Screenshot Editor's Overlay tab!
 
 ### Phase 5: Generate the Native `.screenshotproject` File

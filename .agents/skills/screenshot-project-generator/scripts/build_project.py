@@ -8,13 +8,15 @@ Supports:
   bold ALL-CAPS connected continuation in `subheadline`, or single-block headline)
 - Native base64 embedding of raw screenshots & multi-language `localizedImages`
 - Native editable UI breakout overlays cropped directly from raw screenshots
-  (`cropFrom` + normalized `cropBox: [x0, y0, x1, y1]`)
-- Native editable curved callout arrow overlays rendered as anti-aliased transparent
-  PNGs (`arrow: { from, to, curve, color, strokeWidth, ... }`) with `shadow.enabled: false`
-  so Screenshot Editor does not paint a solid black box behind transparent PNGs
+  (`cropBox: [x0, y0, x1, y1]`) with automatic exact canvas anchoring (`anchorToCrop`)
+  and optional `trimMargin: true` gutter cleanup
+- Native editable vector elements from Screenshot Editor's built-in library
+  (`type: "shape"`, `shapeId`) OR online Iconify API (`type: "svg"`, `iconify: "prefix:name"`)
+  with automatic exact geometric arrow targeting (`pointTo`) and stroke width control
+  (`strokeWidth` 0..24)
 
 Pure Python 3 standard library for core project building; uses Pillow (PIL) when
-generating cropped UI breakout cards or curved callout arrow PNG overlays.
+generating cropped UI breakout cards.
 """
 
 from __future__ import annotations
@@ -26,7 +28,9 @@ import datetime as dt
 import io
 import json
 import math
+import re
 import sys
+import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -34,6 +38,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from inspect_screenshot import http_get_text, trim_uniform_margin  # noqa: E402
 from validate_project import (  # noqa: E402
     DEVICE_DIMENSIONS,
     inspect_image_bytes,
@@ -49,8 +54,61 @@ POSITION_PRESETS: Dict[str, Dict[str, Any]] = {
     "tilt-right": {"scale": 65, "x": 50, "y": 60, "rotation": 8, "perspective": 0},
     "perspective": {"scale": 65, "x": 50, "y": 50, "rotation": 0, "perspective": 15},
     "float-bottom": {"scale": 55, "x": 50, "y": 70, "rotation": 0, "perspective": 0},
-    # Calibrated studio full-device framing matching top-converting App Store grids
     "studio-full": {"scale": 72, "x": 50, "y": 95, "rotation": 0, "perspective": 0},
+}
+
+# Built-in library shape geometry: (viewBox_w, viewBox_h, is_stroke_shape, default_stroke_width)
+BUILTIN_SHAPE_META: Dict[str, Tuple[float, float, bool, float]] = {
+    "ribbon-banner": (120.0, 50.0, False, 0.0),
+    "pill-shape": (120.0, 56.0, False, 0.0),
+    "five-stars": (200.0, 44.0, False, 0.0),
+    "squiggle-wave": (120.0, 48.0, True, 8.0),
+    "brush-underline": (160.0, 44.0, True, 9.0),
+    "sunburst-rays": (100.0, 100.0, True, 6.0),
+    "highlight-pop": (100.0, 100.0, True, 7.0),
+    "arrow-curved-up": (100.0, 100.0, True, 7.0),
+    "arrow-loop": (100.0, 100.0, True, 6.5),
+    "arrow-dashed-curve": (100.0, 100.0, True, 6.0),
+    "circle-ring": (100.0, 100.0, True, 10.0),
+}
+
+# Exact normalized (tail_x, tail_y, tip_x, tip_y) inside untransformed SVG viewBox [0..1]
+# for built-in arrows and curated Iconify curved/directional arrows.
+ARROW_GEOMETRY: Dict[str, Dict[str, Tuple[float, float]]] = {
+    # Built-in library shapes (elements-library.js)
+    "arrow-curved-up": {"tail": (0.16, 0.78), "tip": (0.82, 0.28)},
+    "arrow-loop": {"tail": (0.16, 0.74), "tip": (0.83, 0.26)},
+    "arrow-dashed-curve": {"tail": (0.14, 0.76), "tip": (0.82, 0.30)},
+    "arrow-straight": {"tail": (0.12, 0.50), "tip": (0.88, 0.50)},
+    "cursor-pointer": {"tail": (0.64, 0.83), "tip": (0.24, 0.14)},
+    # Curated Iconify Phosphor bold curved arrows
+    "ph:arrow-bend-right-down-bold": {"tail": (0.22, 0.13), "tip": (0.59, 0.88)},
+    "ph:arrow-bend-left-down-bold": {"tail": (0.78, 0.13), "tip": (0.41, 0.88)},
+    "ph:arrow-bend-down-right-bold": {"tail": (0.13, 0.22), "tip": (0.88, 0.59)},
+    "ph:arrow-bend-down-left-bold": {"tail": (0.88, 0.22), "tip": (0.12, 0.59)},
+    "ph:arrow-bend-right-up-bold": {"tail": (0.22, 0.88), "tip": (0.59, 0.12)},
+    "ph:arrow-bend-left-up-bold": {"tail": (0.78, 0.88), "tip": (0.41, 0.12)},
+    "ph:arrow-bend-up-right-bold": {"tail": (0.13, 0.78), "tip": (0.88, 0.41)},
+    "ph:arrow-bend-up-left-bold": {"tail": (0.88, 0.78), "tip": (0.12, 0.41)},
+    # Curated Iconify stroke arrows (Tabler / Lucide)
+    "tabler:arrow-curve-right": {"tail": (0.33, 0.88), "tip": (0.58, 0.13)},
+    "tabler:arrow-curve-left": {"tail": (0.67, 0.88), "tip": (0.42, 0.13)},
+    "lucide:corner-down-right": {"tail": (0.17, 0.17), "tip": (0.83, 0.63)},
+    "lucide:corner-down-left": {"tail": (0.83, 0.17), "tip": (0.17, 0.63)},
+    "lucide:corner-up-right": {"tail": (0.17, 0.83), "tip": (0.83, 0.37)},
+    "lucide:corner-up-left": {"tail": (0.83, 0.83), "tip": (0.17, 0.37)},
+}
+
+# Desired tail->tip direction vectors for `pointTo.from`
+FROM_DIRECTION_VECTORS: Dict[str, Tuple[float, float]] = {
+    "top-left": (0.707, 0.707),
+    "top-right": (-0.707, 0.707),
+    "bottom-left": (0.707, -0.707),
+    "bottom-right": (-0.707, -0.707),
+    "left": (1.0, 0.0),
+    "right": (-1.0, 0.0),
+    "top": (0.0, 1.0),
+    "bottom": (0.0, -1.0),
 }
 
 DEFAULT_BACKGROUND: Dict[str, Any] = {
@@ -101,6 +159,9 @@ DEFAULT_SCREENSHOT: Dict[str, Any] = {
 
 DEFAULT_OVERLAY: Dict[str, Any] = {
     "enabled": True,
+    "opacity": 100,
+    "flipX": False,
+    "flipY": False,
     "scale": 80,
     "x": 50,
     "y": 50,
@@ -116,7 +177,6 @@ DEFAULT_OVERLAY: Dict[str, Any] = {
     },
 }
 
-# Heroic two-tier typography defaults calibrated for 1320x2868 (iPhone 6.9")
 DEFAULT_TEXT: Dict[str, Any] = {
     "headlineEnabled": True,
     "headlines": {"en": ""},
@@ -158,13 +218,6 @@ def deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]
     return out
 
 
-def _hex_to_rgba(hex_color: str, alpha: int = 255) -> Tuple[int, int, int, int]:
-    h = hex_color.lstrip("#")
-    if len(h) != 6:
-        raise ValueError(f"Expected 6-digit hex color, got {hex_color!r}")
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), alpha)
-
-
 def encode_image_bytes(raw: bytes, name: str) -> Dict[str, Any]:
     mime, w, h = inspect_image_bytes(raw)
     b64 = base64.b64encode(raw).decode("ascii")
@@ -177,21 +230,111 @@ def encode_image_bytes(raw: bytes, name: str) -> Dict[str, Any]:
 
 
 def encode_image_file(img_path: Path) -> Dict[str, Any]:
-    """Read an image file, validate its bytes, and return data URL + dimensions."""
     if not img_path.is_file():
         raise FileNotFoundError(f"Image file not found: {img_path}")
     return encode_image_bytes(img_path.read_bytes(), img_path.name)
+
+
+def parse_svg_aspect(svg_text: str) -> float:
+    """Return height / width aspect ratio of an SVG string from its viewBox or width/height."""
+    m = re.search(r'viewBox\s*=\s*["\']([^"\']+)["\']', svg_text, re.IGNORECASE)
+    if m:
+        parts = [float(p) for p in re.split(r"[\s,]+", m.group(1).strip()) if p]
+        if len(parts) == 4 and parts[2] > 0 and parts[3] > 0:
+            return parts[3] / parts[2]
+    mw = re.search(r'\bwidth\s*=\s*["\']([0-9.]+)', svg_text)
+    mh = re.search(r'\bheight\s*=\s*["\']([0-9.]+)', svg_text)
+    if mw and mh:
+        w, h = float(mw.group(1)), float(mh.group(1))
+        if w > 0 and h > 0:
+            return h / w
+    return 1.0
+
+
+def compute_screenshot_rect(
+    canvas_dims: Tuple[int, int],
+    img_dims: Tuple[int, int],
+    ss: Dict[str, Any],
+) -> Tuple[float, float, float, float]:
+    """Exact mirror of app.js drawScreenshotToContext() -> (left, top, width, height)."""
+    cw, ch = canvas_dims
+    iw, ih = img_dims
+    scale = float(ss.get("scale", 72)) / 100.0
+    draw_w = cw * scale
+    draw_h = (ih / iw) * draw_w
+    if draw_h > ch * scale:
+        draw_h = ch * scale
+        draw_w = (iw / ih) * draw_h
+    left = (cw - draw_w) * (float(ss.get("x", 50)) / 100.0)
+    top = (ch - draw_h) * (float(ss.get("y", 95)) / 100.0)
+    return left, top, draw_w, draw_h
+
+
+def _transform_norm_point(
+    pt: Tuple[float, float],
+    flip_x: bool,
+    flip_y: bool,
+    rotation_deg: float,
+) -> Tuple[float, float]:
+    """Transform a normalized [0..1, 0..1] point in an overlay box the same way app.js does."""
+    lx = pt[0] - 0.5
+    ly = pt[1] - 0.5
+    if flip_x:
+        lx = -lx
+    if flip_y:
+        ly = -ly
+    rad = math.radians(rotation_deg)
+    c, s = math.cos(rad), math.sin(rad)
+    rx = lx * c - ly * s
+    ry = lx * s + ly * c
+    return (rx + 0.5, ry + 0.5)
+
+
+def _choose_arrow_orientation(
+    tail: Tuple[float, float],
+    tip: Tuple[float, float],
+    desired_dir: Tuple[float, float],
+) -> Tuple[bool, bool, float]:
+    """
+    Pick the cleanest (flipX, flipY, rotationDeg) combination so tail->tip matches desired_dir
+    with minimal rotation (keeping curves natural and un-distorted).
+    """
+    best = (False, False, 0.0)
+    best_cost = 1e9
+    dx_want, dy_want = desired_dir
+    want_ang = math.atan2(dy_want, dx_want)
+
+    for fx in (False, True):
+        for fy in (False, True):
+            t0 = _transform_norm_point(tail, fx, fy, 0.0)
+            t1 = _transform_norm_point(tip, fx, fy, 0.0)
+            vx, vy = t1[0] - t0[0], t1[1] - t0[1]
+            cur_ang = math.atan2(vy, vx)
+            diff = math.degrees(want_ang - cur_ang)
+            # Normalize to [-180, 180]
+            while diff > 180:
+                diff -= 360
+            while diff < -180:
+                diff += 360
+            # Prefer smallest absolute rotation, tiny tie-breaker against unnecessary flips
+            cost = abs(diff) + (2.0 if fx else 0.0) + (2.0 if fy else 0.0)
+            if cost < best_cost:
+                best_cost = cost
+                best = (fx, fy, round(diff, 1))
+    return best
 
 
 def crop_ui_breakout(
     img_path: Path,
     crop_box: List[float],
     name: str,
+    trim_margin: bool = False,
+    debug_crops_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Crop a UI widget/card directly from a raw app screenshot using normalized
     coordinates [x0, y0, x1, y1] in 0.0..1.0 (or pixel coordinates if any > 1.0).
-    Returns encoded PNG data URL + cropped dimensions.
+    Returns encoded PNG data URL + cropped dimensions + normalized box actually used.
     """
     try:
         from PIL import Image
@@ -209,7 +352,6 @@ def crop_ui_breakout(
     w, h = im.size
     x0, y0, x1, y1 = [float(v) for v in crop_box]
 
-    # Interpret values <= 1.0 as normalized fractions; > 1.0 as absolute pixels
     if max(abs(x0), abs(y0), abs(x1), abs(y1)) <= 1.0:
         px0 = max(0, min(w, int(round(x0 * w))))
         py0 = max(0, min(h, int(round(y0 * h))))
@@ -225,121 +367,18 @@ def crop_ui_breakout(
         raise ValueError(f"Invalid cropBox {crop_box} for {w}x{h} image -> ({px0},{py0},{px1},{py1})")
 
     cropped = im.crop((px0, py0, px1, py1))
+    if trim_margin:
+        cropped = trim_uniform_margin(cropped)
+
+    if debug_crops_dir is not None:
+        debug_crops_dir.mkdir(parents=True, exist_ok=True)
+        cropped.save(debug_crops_dir / name, format="PNG")
+
     buf = io.BytesIO()
     cropped.save(buf, format="PNG", optimize=True)
-    return encode_image_bytes(buf.getvalue(), name)
-
-
-def render_curved_arrow_png(arrow_spec: Dict[str, Any], name: str) -> Dict[str, Any]:
-    """
-    Render a smooth, 4x-supersampled anti-aliased curved callout arrow onto a
-    transparent RGBA PNG.
-
-    arrow_spec fields (all coordinates normalized 0..1 inside the arrow box):
-      - from: [x0, y0] (default [0.08, 0.22])
-      - to: [x1, y1] (default [0.85, 0.85])
-      - control: optional [cx, cy] quadratic Bezier control point; if omitted,
-        computed from `curve` (float, default -0.35; negative bows upward/rightward)
-      - curve: float curvature factor (default -0.38)
-      - color: 6-digit hex color (default "#ff1e1e")
-      - strokeWidth: stroke width in px at 600px reference width (default 22)
-      - headLength: arrowhead wing length in px (default 74)
-      - headAngleDeg: half-angle of V arrowhead in degrees (default 34)
-      - width: output PNG width in px (default 600)
-      - height: output PNG height in px (default 420)
-      - softShadow: bool, bake subtle drop shadow into alpha PNG (default True)
-    """
-    try:
-        from PIL import Image, ImageDraw, ImageFilter
-    except ImportError as exc:
-        raise RuntimeError(
-            "Pillow (PIL) is required for 'arrow' curved callout overlays."
-        ) from exc
-
-    out_w = int(arrow_spec.get("width", 600))
-    out_h = int(arrow_spec.get("height", 420))
-    ss = 4  # 4x supersampling for crisp anti-aliased curves
-    w, h = out_w * ss, out_h * ss
-
-    p0_in = arrow_spec.get("from", [0.08, 0.25])
-    p2_in = arrow_spec.get("to", [0.84, 0.84])
-    x0, y0 = float(p0_in[0]) * w, float(p0_in[1]) * h
-    x2, y2 = float(p2_in[0]) * w, float(p2_in[1]) * h
-
-    if "control" in arrow_spec and arrow_spec["control"] is not None:
-        cx = float(arrow_spec["control"][0]) * w
-        cy = float(arrow_spec["control"][1]) * h
-    else:
-        curve = float(arrow_spec.get("curve", -0.38))
-        mx, my = (x0 + x2) / 2.0, (y0 + y2) / 2.0
-        dx, dy = x2 - x0, y2 - y0
-        # Perpendicular vector
-        px, py = -dy, dx
-        cx = mx + px * curve
-        cy = my + py * curve
-
-    stroke_w = max(4, int(round(float(arrow_spec.get("strokeWidth", 22)) * ss)))
-    head_len = float(arrow_spec.get("headLength", 78)) * ss
-    head_ang = math.radians(float(arrow_spec.get("headAngleDeg", 34)))
-    color_rgba = _hex_to_rgba(str(arrow_spec.get("color", "#ff1e1e")), 255)
-    soft_shadow = bool(arrow_spec.get("softShadow", True))
-
-    # Sample quadratic Bezier curve densely
-    steps = 120
-    pts: List[Tuple[float, float]] = []
-    for i in range(steps + 1):
-        t = i / steps
-        mt = 1.0 - t
-        bx = mt * mt * x0 + 2 * mt * t * cx + t * t * x2
-        by = mt * mt * y0 + 2 * mt * t * cy + t * t * y2
-        pts.append((bx, by))
-
-    # Tangent at tip t=1 is direction from control point to p2
-    tx, ty = x2 - cx, y2 - cy
-    tlen = math.hypot(tx, ty) or 1.0
-    ux, uy = tx / tlen, ty / tlen
-    base_angle = math.atan2(-uy, -ux)  # pointing backward along shaft
-
-    wing1 = (
-        x2 + math.cos(base_angle + head_ang) * head_len,
-        y2 + math.sin(base_angle + head_ang) * head_len,
-    )
-    wing2 = (
-        x2 + math.cos(base_angle - head_ang) * head_len,
-        y2 + math.sin(base_angle - head_ang) * head_len,
-    )
-
-    def draw_stroke(layer: Image.Image, fill: Tuple[int, int, int, int], offset: Tuple[float, float] = (0.0, 0.0)) -> None:
-        ox, oy = offset
-        d = ImageDraw.Draw(layer)
-        r = stroke_w / 2.0
-        shifted_pts = [(px + ox, py + oy) for px, py in pts]
-        d.line(shifted_pts, fill=fill, width=stroke_w, joint="curve")
-        # Round caps on shaft start/end and arrowhead wings
-        for px, py in (shifted_pts[0], shifted_pts[-1]):
-            d.ellipse([px - r, py - r, px + r, py + r], fill=fill)
-        for wing in (wing1, wing2):
-            wx, wy = wing[0] + ox, wing[1] + oy
-            ex, ey = x2 + ox, y2 + oy
-            d.line([(ex, ey), (wx, wy)], fill=fill, width=stroke_w)
-            d.ellipse([wx - r, wy - r, wx + r, wy + r], fill=fill)
-            d.ellipse([ex - r, ey - r, ex + r, ey + r], fill=fill)
-
-    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    if soft_shadow:
-        shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        draw_stroke(shadow_layer, (0, 0, 0, 110), offset=(0.0, 10.0 * ss))
-        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=9 * ss))
-        canvas = Image.alpha_composite(canvas, shadow_layer)
-
-    fg_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw_stroke(fg_layer, color_rgba)
-    canvas = Image.alpha_composite(canvas, fg_layer)
-
-    final_img = canvas.resize((out_w, out_h), Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    final_img.save(buf, format="PNG", optimize=True)
-    return encode_image_bytes(buf.getvalue(), name)
+    enc = encode_image_bytes(buf.getvalue(), name)
+    enc["norm_box"] = (px0 / w, py0 / h, px1 / w, py1 / h)
+    return enc
 
 
 def resolve_path(raw_path: str, base_dir: Path) -> Path:
@@ -357,7 +396,6 @@ def normalize_text_block(
 ) -> Dict[str, Any]:
     txt = deep_merge(base_text, slide_spec.get("text") or {})
 
-    # Normalize language arrays & active language
     txt["headlineLanguages"] = list(project_langs)
     txt["subheadlineLanguages"] = list(project_langs)
     txt["currentHeadlineLang"] = current_lang
@@ -366,7 +404,6 @@ def normalize_text_block(
     headlines = dict(txt.get("headlines") or {})
     subheadlines = dict(txt.get("subheadlines") or {})
 
-    # Shorthand fields on slide: headline, headlines, subheadline, subheadlines
     if "headline" in slide_spec and slide_spec["headline"] is not None:
         headlines[current_lang] = str(slide_spec["headline"])
     if isinstance(slide_spec.get("headlines"), dict):
@@ -391,77 +428,188 @@ def normalize_text_block(
 
     txt["headlines"] = headlines
     txt["subheadlines"] = subheadlines
-
-    # Weights must be strings
     txt["headlineWeight"] = str(txt.get("headlineWeight", "800"))
     txt["subheadlineWeight"] = str(txt.get("subheadlineWeight", "700"))
-
     return txt
 
 
 def fetch_iconify_svg(icon_id: str) -> str:
-    """Fetch an SVG from Iconify API (e.g. 'mdi:flash') for inline embedding."""
-    import urllib.parse
-    import urllib.request
-
+    """Fetch an SVG from Iconify API (e.g. 'ph:arrow-bend-right-down-bold') for inline embedding."""
     if ":" not in icon_id:
-        raise ValueError(f"Invalid Iconify id {icon_id!r}; expected 'prefix:name' (e.g., 'mdi:flash').")
+        raise ValueError(
+            f"Invalid Iconify id {icon_id!r}; expected 'prefix:name' (e.g., 'ph:arrow-bend-right-down-bold')."
+        )
     prefix, name = icon_id.split(":", 1)
     url = (
         "https://api.iconify.design/"
         f"{urllib.parse.quote(prefix)}/{urllib.parse.quote(name)}.svg"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "yuzu.shot-build-project/1.0"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        raw = resp.read().decode("utf-8", errors="replace").strip()
+    raw = http_get_text(url, timeout=15).strip()
     if "<svg" not in raw:
         raise ValueError(f"Iconify returned non-SVG content for {icon_id!r}")
     return raw
+
+
+def _apply_point_to(
+    ol: Dict[str, Any],
+    item: Dict[str, Any],
+    aspect: float,
+    canvas_dims: Tuple[int, int],
+    ss_rect: Optional[Tuple[float, float, float, float]],
+    geom_key: Optional[str],
+) -> None:
+    """
+    Compute exact Screenshot Editor `x`, `y` (and optional `flipX`, `flipY`, `rotation`)
+    so a vector arrow's tip points cleanly at a target on the screenshot or canvas.
+    """
+    pt_spec = item.get("pointTo")
+    if not isinstance(pt_spec, dict):
+        return
+
+    cw, ch = canvas_dims
+    if "screenshot" in pt_spec:
+        if ss_rect is None:
+            raise ValueError("pointTo.screenshot requires a slide screenshot image.")
+        u, v = [float(c) for c in pt_spec["screenshot"]]
+        tx = ss_rect[0] + u * ss_rect[2]
+        ty = ss_rect[1] + v * ss_rect[3]
+    elif "canvas" in pt_spec:
+        u, v = [float(c) for c in pt_spec["canvas"]]
+        tx = u * cw
+        ty = v * ch
+    else:
+        raise ValueError("pointTo must specify 'screenshot': [u, v] or 'canvas': [cx, cy].")
+
+    geom = ARROW_GEOMETRY.get(geom_key or "")
+    tail = tuple(pt_spec["tail"]) if "tail" in pt_spec else (geom["tail"] if geom else (0.16, 0.78))
+    tip = tuple(pt_spec["tip"]) if "tip" in pt_spec else (geom["tip"] if geom else (0.82, 0.28))
+
+    from_dir_name = pt_spec.get("from")
+    if (
+        from_dir_name
+        and "flipX" not in item
+        and "flipY" not in item
+        and "rotation" not in item
+    ):
+        desired = FROM_DIRECTION_VECTORS.get(str(from_dir_name).lower())
+        if desired is None:
+            raise ValueError(
+                f"Unknown pointTo.from {from_dir_name!r}; expected one of {sorted(FROM_DIRECTION_VECTORS)}"
+            )
+        fx, fy, rot = _choose_arrow_orientation(tail, tip, desired)
+        ol["flipX"] = fx
+        ol["flipY"] = fy
+        ol["rotation"] = rot
+
+    fx = bool(ol.get("flipX", False))
+    fy = bool(ol.get("flipY", False))
+    rot = float(ol.get("rotation", 0.0))
+
+    scale = float(ol.get("scale", 20)) / 100.0
+    ol_w = cw * scale
+    ol_h = aspect * ol_w
+
+    t_tail = _transform_norm_point(tail, fx, fy, rot)
+    t_tip = _transform_norm_point(tip, fx, fy, rot)
+
+    # Back off along incoming tail->tip direction by gapPx so arrowhead sits beside target cleanly
+    gap_px = float(pt_spec.get("gapPx", 18.0))
+    dir_x = (t_tip[0] - t_tail[0]) * ol_w
+    dir_y = (t_tip[1] - t_tail[1]) * ol_h
+    dlen = math.hypot(dir_x, dir_y) or 1.0
+    tip_target_x = tx - (dir_x / dlen) * gap_px
+    tip_target_y = ty - (dir_y / dlen) * gap_px
+
+    ol_left = tip_target_x - t_tip[0] * ol_w
+    ol_top = tip_target_y - t_tip[1] * ol_h
+
+    denom_x = cw - ol_w
+    denom_y = ch - ol_h
+    if abs(denom_x) > 1.0:
+        ol["x"] = round(max(-50.0, min(150.0, (ol_left / denom_x) * 100.0)), 1)
+    if abs(denom_y) > 1.0:
+        ol["y"] = round(max(-50.0, min(150.0, (ol_top / denom_y) * 100.0)), 1)
 
 
 def build_overlays(
     raw_overlays: List[Dict[str, Any]],
     base_dir: Path,
     default_source_image: Optional[Path] = None,
+    canvas_dims: Tuple[int, int] = (1320, 2868),
+    ss_rect: Optional[Tuple[float, float, float, float]] = None,
+    debug_crops_dir: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
     built: List[Dict[str, Any]] = []
+    cw, ch = canvas_dims
+
     for idx, item in enumerate(raw_overlays):
+        if isinstance(item.get("arrow"), dict):
+            raise ValueError(
+                f"Overlay {idx + 1}: Baked PNG 'arrow' specs are no longer supported. "
+                "Use native vector library shapes (type='shape', shapeId='arrow-curved-up' | "
+                "'arrow-loop' | 'arrow-dashed-curve' | 'arrow-straight') or online Iconify SVGs "
+                "(type='svg', iconify='ph:arrow-bend-right-down-bold' | 'lucide:corner-down-right' | "
+                "'tabler:arrow-curve-right') with `pointTo` for exact placement."
+            )
+
         ol = deep_merge(DEFAULT_OVERLAY, item)
-        is_transparent_art = False
         is_vector = False
+        aspect = 1.0
+        geom_key: Optional[str] = None
 
         if item.get("type") == "shape" or item.get("shapeId"):
-            # Built-in vector shape from elements-library.js
             is_vector = True
             ol["type"] = "shape"
-            ol["shapeId"] = str(item.get("shapeId") or "lightning-flash")
-            ol.setdefault("name", ol["shapeId"])
-            ol.setdefault("fillColor", "#FFFFFF")
+            shape_id = str(item.get("shapeId") or "lightning-flash")
+            ol["shapeId"] = shape_id
+            geom_key = shape_id
+            vb_w, vb_h, is_stroke, def_sw = BUILTIN_SHAPE_META.get(shape_id, (100.0, 100.0, False, 0.0))
+            aspect = vb_h / vb_w
+
+            ol.setdefault("name", shape_id)
+            ol.setdefault("fillColor", "#FFD60A")
             ol.setdefault("strokeColor", "#FFFFFF")
-            ol.setdefault("strokeWidth", 0)
+            if "strokeWidth" in item and item["strokeWidth"] is not None:
+                ol["strokeWidth"] = float(item["strokeWidth"])
+            else:
+                ol["strokeWidth"] = def_sw if is_stroke else 0
             ol.setdefault("opacity", 100)
             ol.setdefault("flipX", False)
             ol.setdefault("flipY", False)
             ol["cornerRadius"] = 0
+            if "scale" not in item:
+                ol["scale"] = 20
             if "shadow" not in item or "enabled" not in (item.get("shadow") or {}):
-                ol["shadow"]["enabled"] = False
+                # Vector shapes/arrows use crisp alpha-aware shadows; enable by default when pointing
+                if isinstance(item.get("pointTo"), dict) or shape_id.startswith("arrow-"):
+                    ol["shadow"] = {
+                        "enabled": True,
+                        "color": "#000000",
+                        "blur": 18,
+                        "opacity": 45,
+                        "x": 0,
+                        "y": 6,
+                    }
+                else:
+                    ol["shadow"]["enabled"] = False
             ol.pop("imageSrc", None)
+            _apply_point_to(ol, item, aspect, canvas_dims, ss_rect, geom_key)
+
         elif (
             item.get("type") == "svg"
             or item.get("svgContent")
             or item.get("svgFile")
             or item.get("iconify")
         ):
-            # Self-contained inline SVG overlay (custom SVG, local .svg file, or fetched Iconify icon)
             is_vector = True
             ol["type"] = "svg"
             if item.get("svgFile"):
                 svg_path = resolve_path(str(item["svgFile"]), base_dir)
-                svg_text = svg_path.read_text(encoding="utf-8").strip()
-                ol["svgContent"] = svg_text
+                ol["svgContent"] = svg_path.read_text(encoding="utf-8").strip()
                 ol.setdefault("name", svg_path.stem)
             elif item.get("iconify"):
                 icon_id = str(item["iconify"]).strip()
+                geom_key = icon_id
                 ol["svgContent"] = fetch_iconify_svg(icon_id)
                 short_name = icon_id.split(":", 1)[1] if ":" in icon_id else icon_id
                 ol.setdefault("name", short_name)
@@ -470,8 +618,9 @@ def build_overlays(
                 ol["svgContent"] = str(item.get("svgContent") or "").strip()
                 ol.setdefault("name", f"custom-svg-{idx + 1}")
 
+            aspect = parse_svg_aspect(ol["svgContent"])
             ol.setdefault("useCustomColor", True if "currentColor" in ol["svgContent"] else False)
-            ol.setdefault("fillColor", "#FFFFFF")
+            ol.setdefault("fillColor", "#FFD60A")
             ol.setdefault("strokeColor", ol["fillColor"])
             if "strokeWidth" in item and item["strokeWidth"] is not None:
                 ol["strokeWidth"] = float(item["strokeWidth"])
@@ -479,23 +628,24 @@ def build_overlays(
             ol.setdefault("flipX", False)
             ol.setdefault("flipY", False)
             ol["cornerRadius"] = 0
+            if "scale" not in item:
+                ol["scale"] = 20
             if "shadow" not in item or "enabled" not in (item.get("shadow") or {}):
-                ol["shadow"]["enabled"] = False
+                if isinstance(item.get("pointTo"), dict) or "arrow" in str(ol.get("name", "")).lower():
+                    ol["shadow"] = {
+                        "enabled": True,
+                        "color": "#000000",
+                        "blur": 18,
+                        "opacity": 45,
+                        "x": 0,
+                        "y": 6,
+                    }
+                else:
+                    ol["shadow"]["enabled"] = False
             ol.pop("imageSrc", None)
-        elif isinstance(item.get("arrow"), dict):
-            # Programmatically rendered curved callout arrow overlay
-            ol_name = str(item.get("name") or f"callout-arrow-{idx + 1}.png")
-            encoded = render_curved_arrow_png(item["arrow"], ol_name)
-            ol["imageSrc"] = encoded["data_url"]
-            ol["name"] = ol_name
-            is_transparent_art = True
-            # Enforce shadow.enabled=False and cornerRadius=0 unless explicitly overridden
-            if "cornerRadius" not in item:
-                ol["cornerRadius"] = 0
-            if "shadow" not in item or "enabled" not in (item.get("shadow") or {}):
-                ol["shadow"]["enabled"] = False
+            _apply_point_to(ol, item, aspect, canvas_dims, ss_rect, geom_key)
+
         elif "cropBox" in item:
-            # UI breakout crop directly from raw app screenshot
             crop_src = item.get("cropFrom")
             src_path = resolve_path(crop_src, base_dir) if isinstance(crop_src, str) else default_source_image
             if src_path is None:
@@ -503,9 +653,50 @@ def build_overlays(
                     f"Overlay {idx + 1} specifies 'cropBox' without 'cropFrom' or slide source image."
                 )
             ol_name = str(item.get("name") or f"breakout-{idx + 1}.png")
-            encoded = crop_ui_breakout(src_path, item["cropBox"], ol_name)
+            trim_margin = bool(item.get("trimMargin", False))
+            encoded = crop_ui_breakout(
+                src_path,
+                item["cropBox"],
+                ol_name,
+                trim_margin=trim_margin,
+                debug_crops_dir=debug_crops_dir,
+            )
             ol["imageSrc"] = encoded["data_url"]
             ol["name"] = ol_name
+            crop_w, crop_h = encoded["width"], encoded["height"]
+            aspect = crop_h / max(1, crop_w)
+
+            # Anchor breakout card accurately over its exact source widget on the phone screen
+            anchor = item.get("anchorToCrop")
+            if anchor is None:
+                anchor = ("x" not in item) or ("y" not in item) or ("scale" not in item)
+            if anchor and ss_rect is not None:
+                nx0, ny0, nx1, ny1 = encoded["norm_box"]
+                if "scale" not in item:
+                    magnify = float(item.get("magnify", 1.24))
+                    nat_w = (nx1 - nx0) * ss_rect[2]
+                    auto_scale = (nat_w * magnify / cw) * 100.0
+                    ol["scale"] = round(max(20.0, min(92.0, auto_scale)), 1)
+
+                ol_w = cw * (float(ol["scale"]) / 100.0)
+                ol_h = aspect * ol_w
+                off_x = float(item.get("offsetX", 0.0)) / 100.0 * cw
+                off_y = float(item.get("offsetY", 0.0)) / 100.0 * ch
+
+                target_cx = ss_rect[0] + ((nx0 + nx1) / 2.0) * ss_rect[2] + off_x
+                target_cy = ss_rect[1] + ((ny0 + ny1) / 2.0) * ss_rect[3] + off_y
+                ol_left = target_cx - ol_w / 2.0
+                ol_top = target_cy - ol_h / 2.0
+
+                if "x" not in item or item.get("anchorToCrop") is True:
+                    denom_x = cw - ol_w
+                    if abs(denom_x) > 1.0:
+                        ol["x"] = round(max(-50.0, min(150.0, (ol_left / denom_x) * 100.0)), 1)
+                if "y" not in item or item.get("anchorToCrop") is True:
+                    denom_y = ch - ol_h
+                    if abs(denom_y) > 1.0:
+                        ol["y"] = round(max(-50.0, min(150.0, (ol_top / denom_y) * 100.0)), 1)
+
         elif "image" in item and isinstance(item["image"], str):
             encoded = encode_image_file(resolve_path(item["image"], base_dir))
             ol["imageSrc"] = encoded["data_url"]
@@ -516,12 +707,20 @@ def build_overlays(
             ol.setdefault("name", encoded["name"])
 
         # Strip helper-only keys so emitted overlay matches Screenshot Editor's native schema cleanly
-        for helper_key in ("image", "cropFrom", "cropBox", "arrow", "svgFile", "iconify"):
+        for helper_key in (
+            "image",
+            "cropFrom",
+            "cropBox",
+            "trimMargin",
+            "anchorToCrop",
+            "magnify",
+            "offsetX",
+            "offsetY",
+            "pointTo",
+            "svgFile",
+            "iconify",
+        ):
             ol.pop(helper_key, None)
-
-        if is_transparent_art and ol.get("shadow", {}).get("enabled"):
-            # Guard against Screenshot Editor's opaque-rect shadow bug on transparent overlays
-            ol["shadow"]["enabled"] = False
 
         if not is_vector:
             ol.setdefault("name", f"overlay-{idx + 1}.png")
@@ -529,13 +728,18 @@ def build_overlays(
     return built
 
 
-def build_project(spec: Dict[str, Any], base_dir: Path) -> Dict[str, Any]:
+def build_project(
+    spec: Dict[str, Any],
+    base_dir: Path,
+    debug_crops_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
     project_name = str(spec.get("projectName") or spec.get("name") or "App Screenshots").strip()
     output_device = str(spec.get("outputDevice") or "iphone-6.9")
 
     default_w, default_h = DEVICE_DIMENSIONS.get(output_device, (1320, 2868))
     custom_width = int(spec.get("customWidth", default_w))
     custom_height = int(spec.get("customHeight", default_h))
+    canvas_dims = (custom_width, custom_height) if output_device == "custom" else (default_w, default_h)
 
     current_lang = str(spec.get("currentLanguage") or "en")
     project_langs = list(spec.get("projectLanguages") or [current_lang])
@@ -546,7 +750,12 @@ def build_project(spec: Dict[str, Any], base_dir: Path) -> Dict[str, Any]:
     default_bg = deep_merge(DEFAULT_BACKGROUND, spec_defaults.get("background") or {})
     default_bg["image"] = None
     default_ss = deep_merge(DEFAULT_SCREENSHOT, spec_defaults.get("screenshot") or {})
-    default_ss["overlays"] = build_overlays(default_ss.get("overlays") or [], base_dir)
+    default_ss["overlays"] = build_overlays(
+        default_ss.get("overlays") or [],
+        base_dir,
+        canvas_dims=canvas_dims,
+        debug_crops_dir=debug_crops_dir,
+    )
     default_txt = normalize_text_block(
         DEFAULT_TEXT,
         {"text": spec_defaults.get("text") or {}},
@@ -554,53 +763,67 @@ def build_project(spec: Dict[str, Any], base_dir: Path) -> Dict[str, Any]:
         project_langs,
     )
 
-    slides_spec = spec.get("slides") or spec.get("screenshots") or []
-    if not isinstance(slides_spec, list) or not slides_spec:
-        raise ValueError("Campaign spec must include a non-empty 'slides' array.")
+    slides_in = spec.get("slides")
+    if not isinstance(slides_in, list) or not slides_in:
+        raise ValueError("Spec must define a non-empty 'slides' array.")
 
-    screenshots_out: List[Dict[str, Any]] = []
-    for idx, slide in enumerate(slides_spec):
-        loc_map_in: Dict[str, str] = {}
-        if isinstance(slide.get("localizedImages"), dict) and slide["localizedImages"]:
-            for lang, path_or_obj in slide["localizedImages"].items():
-                if isinstance(path_or_obj, str):
-                    loc_map_in[lang] = path_or_obj
-                elif isinstance(path_or_obj, dict) and path_or_obj.get("path"):
-                    loc_map_in[lang] = path_or_obj["path"]
-        elif isinstance(slide.get("image"), str):
-            loc_map_in[current_lang] = slide["image"]
-        else:
-            raise ValueError(f"Slide {idx + 1} must specify 'image' or 'localizedImages'.")
+    screenshots: List[Dict[str, Any]] = []
+    for idx, slide in enumerate(slides_in):
+        if not isinstance(slide, dict):
+            raise ValueError(f"Slide {idx + 1} must be an object.")
 
         localized_images: Dict[str, Dict[str, str]] = {}
-        primary_dims = (1320, 2868)
-        primary_name = f"slide_{idx + 1:02d}.png"
+        primary_dims: Optional[Tuple[int, int]] = None
+        primary_name: Optional[str] = None
         primary_source_path: Optional[Path] = None
 
-        for lang, raw_img_path in loc_map_in.items():
-            if lang not in project_langs:
-                project_langs.append(lang)
-            resolved = resolve_path(raw_img_path, base_dir)
-            encoded = encode_image_file(resolved)
-            localized_images[lang] = {
+        if isinstance(slide.get("localizedImages"), dict) and slide["localizedImages"]:
+            for lang, raw_path in slide["localizedImages"].items():
+                img_path = resolve_path(str(raw_path), base_dir)
+                encoded = encode_image_file(img_path)
+                localized_images[lang] = {
+                    "src": encoded["data_url"],
+                    "name": encoded["name"],
+                }
+                if lang == current_lang or primary_dims is None:
+                    primary_dims = (encoded["width"], encoded["height"])
+                    primary_name = encoded["name"]
+                    primary_source_path = img_path
+                if lang not in project_langs:
+                    project_langs.append(lang)
+        elif slide.get("image"):
+            img_path = resolve_path(str(slide["image"]), base_dir)
+            encoded = encode_image_file(img_path)
+            localized_images[current_lang] = {
                 "src": encoded["data_url"],
                 "name": encoded["name"],
             }
-            if lang == current_lang or len(localized_images) == 1:
-                primary_dims = (encoded["width"], encoded["height"])
-                primary_name = encoded["name"]
-                primary_source_path = resolved
+            primary_dims = (encoded["width"], encoded["height"])
+            primary_name = encoded["name"]
+            primary_source_path = img_path
+        else:
+            raise ValueError(f"Slide {idx + 1} must provide 'image' or 'localizedImages'.")
 
-        ratio = primary_dims[0] / primary_dims[1]
-        device_type = slide.get("deviceType") or ("iPad" if ratio > 0.6 else "iPhone")
+        slide_name = str(slide.get("name") or primary_name or f"slide-{idx + 1}.png")
+        assert primary_dims is not None
+        device_type = str(
+            slide.get("deviceType")
+            or ("iPad" if (primary_dims[0] / primary_dims[1]) > 0.6 else "iPhone")
+        )
 
         # Background
         bg = deep_merge(default_bg, slide.get("background") or {})
         bg["image"] = None
+        if bg.get("type") == "image":
+            raise ValueError(
+                f"Slide {idx + 1}: background.type='image' does not persist in Screenshot Editor. "
+                "Use 'gradient' or 'solid'."
+            )
 
-        # Screenshot settings (optional preset applied before explicit overrides)
+        # Screenshot layout
+        ss_override = copy.deepcopy(slide.get("screenshot") or {})
+        preset_name = slide.get("preset") or ss_override.pop("preset", None)
         ss = copy.deepcopy(default_ss)
-        preset_name = slide.get("preset")
         if preset_name:
             if preset_name not in POSITION_PRESETS:
                 raise ValueError(
@@ -608,24 +831,30 @@ def build_project(spec: Dict[str, Any], base_dir: Path) -> Dict[str, Any]:
                     f"(valid: {sorted(POSITION_PRESETS)})"
                 )
             ss = deep_merge(ss, POSITION_PRESETS[preset_name])
-        if slide.get("screenshot"):
-            ss = deep_merge(ss, slide["screenshot"])
+        ss = deep_merge(ss, ss_override)
 
-        # Overlays (can be specified on slide['overlays'] or slide['screenshot']['overlays'])
+        ss_rect = compute_screenshot_rect(canvas_dims, primary_dims, ss)
         raw_overlays = slide.get("overlays")
         if raw_overlays is None:
-            raw_overlays = (slide.get("screenshot") or {}).get("overlays")
+            raw_overlays = ss_override.get("overlays")
         if raw_overlays is not None:
-            ss["overlays"] = build_overlays(raw_overlays, base_dir, default_source_image=primary_source_path)
+            ss["overlays"] = build_overlays(
+                raw_overlays,
+                base_dir,
+                default_source_image=primary_source_path,
+                canvas_dims=canvas_dims,
+                ss_rect=ss_rect,
+                debug_crops_dir=debug_crops_dir,
+            )
         else:
-            ss["overlays"] = copy.deepcopy(default_ss["overlays"])
+            ss["overlays"] = copy.deepcopy(default_ss.get("overlays") or [])
 
         # Text
         txt = normalize_text_block(default_txt, slide, current_lang, project_langs)
 
-        screenshots_out.append(
+        screenshots.append(
             {
-                "name": str(slide.get("name") or primary_name),
+                "name": slide_name,
                 "deviceType": device_type,
                 "localizedImages": localized_images,
                 "background": bg,
@@ -635,29 +864,23 @@ def build_project(spec: Dict[str, Any], base_dir: Path) -> Dict[str, Any]:
             }
         )
 
-    # Sync language lists across defaults and all slides
     default_txt["headlineLanguages"] = list(project_langs)
     default_txt["subheadlineLanguages"] = list(project_langs)
     for lang in project_langs:
         default_txt["headlines"].setdefault(lang, "")
         default_txt["subheadlines"].setdefault(lang, "")
-    for s in screenshots_out:
-        s["text"]["headlineLanguages"] = list(project_langs)
-        s["text"]["subheadlineLanguages"] = list(project_langs)
-        for lang in project_langs:
-            s["text"]["headlines"].setdefault(lang, "")
-            s["text"]["subheadlines"].setdefault(lang, "")
 
+    exported_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     return {
         "version": 1,
-        "exportedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
+        "exportedAt": exported_at,
         "appVersion": "yuzu.shot 1.0",
         "project": {
             "name": project_name,
             "formatVersion": 2,
         },
         "state": {
-            "screenshots": screenshots_out,
+            "screenshots": screenshots,
             "outputDevice": output_device,
             "customWidth": custom_width,
             "customHeight": custom_height,
@@ -674,57 +897,62 @@ def build_project(spec: Dict[str, Any], base_dir: Path) -> Dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Build a native self-contained .screenshotproject file for Screenshot Editor."
+        description="Generate a native, self-contained .screenshotproject file from a campaign spec JSON."
     )
     parser.add_argument("--spec", required=True, type=Path, help="Path to campaign specification JSON")
     parser.add_argument("--out", required=True, type=Path, help="Output .screenshotproject file path")
     parser.add_argument(
-        "--base-dir",
+        "--debug-crops",
         type=Path,
         default=None,
-        help="Base directory for resolving relative image paths (defaults to spec file's directory).",
+        help="Optional scratch directory to dump cropped breakout PNGs for visual QA before delivery.",
     )
     parser.add_argument(
-        "--compact",
+        "--no-validate",
         action="store_true",
-        help="Write minified JSON instead of 2-space indented JSON.",
+        help="Skip built-in validation (not recommended).",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail if validation produces any warnings.",
     )
     args = parser.parse_args()
 
-    if not args.spec.is_file():
-        print(f"ERROR: Spec file not found: {args.spec}", file=sys.stderr)
+    spec_path = args.spec.resolve()
+    if not spec_path.is_file():
+        print(f"ERROR: Spec file not found: {spec_path}", file=sys.stderr)
         return 1
 
-    base_dir = args.base_dir.resolve() if args.base_dir else args.spec.resolve().parent
-    spec = json.loads(args.spec.read_text(encoding="utf-8"))
-    project = build_project(spec, base_dir)
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    project_data = build_project(spec, spec_path.parent, debug_crops_dir=args.debug_crops)
 
-    errors, warnings, summaries = validate_project_data(project)
-    if warnings:
-        print(f"Warnings ({len(warnings)}):")
-        for w in warnings:
-            print(f"  - WARN: {w}")
-    if errors:
-        print(f"Validation failed with {len(errors)} error(s):", file=sys.stderr)
-        for e in errors:
-            print(f"  - ERROR: {e}", file=sys.stderr)
-        return 1
+    if not args.no_validate:
+        errors, warnings, _ = validate_project_data(project_data)
+        if warnings:
+            print(f"Validation warnings ({len(warnings)}):")
+            for w in warnings:
+                print(f"  - WARN: {w}")
+        if errors:
+            print(f"Validation errors ({len(errors)}):", file=sys.stderr)
+            for e in errors:
+                print(f"  - ERROR: {e}", file=sys.stderr)
+            return 1
+        if args.strict and warnings:
+            print("FAILED: --strict enabled and warnings were found.", file=sys.stderr)
+            return 1
 
     out_path = args.out
     if out_path.suffix != ".screenshotproject":
         print(
-            f"WARN: Output path {out_path} does not end with .screenshotproject",
+            f"WARN: Output path {out_path} does not end with '.screenshotproject'.",
             file=sys.stderr,
         )
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    indent = None if args.compact else 2
-    out_path.write_text(json.dumps(project, indent=indent, ensure_ascii=False), encoding="utf-8")
-
+    out_path.write_text(json.dumps(project_data, indent=2), encoding="utf-8")
     size_mb = out_path.stat().st_size / (1024 * 1024)
-    print(
-        f"SUCCESS: Wrote {out_path} ({size_mb:.2f} MB, {len(summaries)} slide(s), "
-        f"device={project['state']['outputDevice']})."
-    )
+    slide_count = len(project_data["state"]["screenshots"])
+    print(f"Wrote {out_path} ({size_mb:.2f} MB, {slide_count} slides).")
     return 0
 
 

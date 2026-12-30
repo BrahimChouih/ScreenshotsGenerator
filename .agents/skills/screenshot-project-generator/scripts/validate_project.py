@@ -343,9 +343,7 @@ def _validate_screenshot_settings(
                 else:
                     try:
                         omime, _, _, _ = decode_data_url(ol["imageSrc"])
-                        # Warn if transparent PNG overlay (e.g., arrow/sticker) has shadow.enabled=True,
-                        # since Screenshot Editor paints a solid black rounded rectangle behind the overlay.
-                        if omime == "image/png" and isinstance(ol.get("shadow"), dict) and ol["shadow"].get("enabled"):
+                        if omime == "image/png":
                             try:
                                 from PIL import Image
                                 import io as _io
@@ -356,12 +354,20 @@ def _validate_screenshot_settings(
                                     mn, _ = alpha.getextrema()
                                     hist = alpha.histogram()
                                     transp_ratio = sum(hist[:16]) / max(1, sum(hist))
-                                    if mn < 16 and transp_ratio >= 0.25:
+                                    if mn < 16 and transp_ratio >= 0.45:
+                                        ol_name = str(ol.get("name", "")).lower()
+                                        if "arrow" in ol_name or "icon" in ol_name or "sparkle" in ol_name:
+                                            warnings.append(
+                                                f"{op} ({ol.get('name')}): appears to be a baked transparent PNG arrow/icon "
+                                                f"({transp_ratio * 100:.0f}% transparent). Use native vector library shapes "
+                                                "(type='shape') or Iconify SVGs (type='svg') so color and stroke width remain editable."
+                                            )
+                                    if mn < 16 and transp_ratio >= 0.25 and isinstance(ol.get("shadow"), dict) and ol["shadow"].get("enabled"):
                                         warnings.append(
                                             f"{op}: transparent PNG overlay ({transp_ratio * 100:.0f}% transparent) "
                                             "has shadow.enabled=True — Screenshot Editor draws a solid black rectangle "
-                                            "for overlay shadows, which will appear as a dark box behind arrows/cutouts. "
-                                            "Set shadow.enabled=False (and bake any soft shadow into the PNG itself)."
+                                            "for overlay shadows, which will appear as a dark box behind cutouts. "
+                                            "Use type='shape'/'svg' for alpha-aware shadows, or set shadow.enabled=False."
                                         )
                             except ImportError:
                                 pass
@@ -449,6 +455,133 @@ def _validate_text(
         errors.append(f"{prefix}.position: expected 'top' or 'bottom', got {pos!r}")
 
 
+def _hex_to_rgb(hx: str) -> Optional[Tuple[int, int, int]]:
+    if not isinstance(hx, str) or not HEX6_RE.match(hx):
+        return None
+    return (int(hx[1:3], 16), int(hx[3:5], 16), int(hx[5:7], 16))
+
+
+def _rel_luminance(rgb: Tuple[int, int, int]) -> float:
+    def ch(c: int) -> float:
+        s = c / 255.0
+        return s / 12.92 if s <= 0.03928 else ((s + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2])
+
+
+def _contrast_ratio(rgb1: Tuple[int, int, int], rgb2: Tuple[int, int, int]) -> float:
+    l1, l2 = _rel_luminance(rgb1), _rel_luminance(rgb2)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _bg_average_rgb(bg: Dict[str, Any]) -> Optional[Tuple[int, int, int]]:
+    if not isinstance(bg, dict):
+        return None
+    if bg.get("type") == "solid":
+        return _hex_to_rgb(bg.get("solid", ""))
+    grad = bg.get("gradient")
+    if isinstance(grad, dict) and isinstance(grad.get("stops"), list):
+        rgbs = [_hex_to_rgb(s.get("color", "")) for s in grad["stops"] if isinstance(s, dict)]
+        rgbs = [r for r in rgbs if r is not None]
+        if rgbs:
+            return (
+                sum(r[0] for r in rgbs) // len(rgbs),
+                sum(r[1] for r in rgbs) // len(rgbs),
+                sum(r[2] for r in rgbs) // len(rgbs),
+            )
+    return None
+
+
+def _overlay_aspect(ol: Dict[str, Any]) -> float:
+    shape_aspects = {
+        "ribbon-banner": 50.0 / 120.0,
+        "pill-shape": 56.0 / 120.0,
+        "five-stars": 44.0 / 200.0,
+        "squiggle-wave": 48.0 / 120.0,
+        "brush-underline": 44.0 / 160.0,
+    }
+    ol_type = ol.get("type")
+    if ol_type == "shape" or ol.get("shapeId"):
+        return shape_aspects.get(str(ol.get("shapeId") or ""), 1.0)
+    if ol_type == "svg" or ol.get("svgContent"):
+        svg = str(ol.get("svgContent") or "")
+        m = re.search(r'viewBox\s*=\s*["\']([^"\']+)["\']', svg, re.IGNORECASE)
+        if m:
+            parts = [float(p) for p in re.split(r"[\s,]+", m.group(1).strip()) if p]
+            if len(parts) == 4 and parts[2] > 0 and parts[3] > 0:
+                return parts[3] / parts[2]
+        return 1.0
+    src = ol.get("imageSrc")
+    if isinstance(src, str) and src.startswith("data:"):
+        try:
+            _, ow, oh, _ = decode_data_url(src)
+            if ow > 0 and oh > 0:
+                return oh / ow
+        except ValueError:
+            pass
+    return 1.0
+
+
+def _check_overlays_geometry_and_contrast(
+    slide_idx: int,
+    dims: Tuple[int, int],
+    bg: Dict[str, Any],
+    ss: Dict[str, Any],
+    text_zone: Optional[Tuple[float, float]],
+    warnings: List[str],
+) -> None:
+    overlays = ss.get("overlays") if isinstance(ss, dict) else None
+    if not isinstance(overlays, list) or not overlays:
+        return
+    cw, ch = dims
+    bg_rgb = _bg_average_rgb(bg)
+
+    for k, ol in enumerate(overlays):
+        if not isinstance(ol, dict) or not ol.get("enabled", True):
+            continue
+        if not (_is_num(ol.get("scale")) and _is_num(ol.get("x")) and _is_num(ol.get("y"))):
+            continue
+
+        ol_w = cw * (float(ol["scale"]) / 100.0)
+        ol_h = _overlay_aspect(ol) * ol_w
+        ol_left = (cw - ol_w) * (float(ol["x"]) / 100.0)
+        ol_top = (ch - ol_h) * (float(ol["y"]) / 100.0)
+        ol_right = ol_left + ol_w
+        ol_bottom = ol_top + ol_h
+        label = f"Slide {slide_idx + 1} overlay[{k}] ({ol.get('name') or ol.get('shapeId') or 'overlay'})"
+
+        # Off-canvas clipping warning (> 20px outside canvas)
+        if ol_left < -20 or ol_right > cw + 20 or ol_top < -20 or ol_bottom > ch + 20:
+            warnings.append(
+                f"{label}: bounding box ({ol_left:.0f},{ol_top:.0f}..{ol_right:.0f},{ol_bottom:.0f}) "
+                f"extends outside {cw}x{ch} canvas; check x/y/scale or pointTo/anchorToCrop."
+            )
+
+        # Headline collision check
+        if text_zone is not None:
+            t_top, t_bot = text_zone
+            if ol_top < t_bot and ol_bottom > t_top:
+                warnings.append(
+                    f"{label}: vertical span ({ol_top / ch * 100:.1f}%..{ol_bottom / ch * 100:.1f}%) "
+                    f"overlaps headline text zone ({t_top / ch * 100:.1f}%..{t_bot / ch * 100:.1f}%)."
+                )
+
+        # Eye-catching contrast check for vector shapes & recolored SVGs
+        is_shape = ol.get("type") == "shape" or bool(ol.get("shapeId"))
+        is_svg = (not is_shape) and (ol.get("type") == "svg" or bool(ol.get("svgContent")))
+        if (is_shape or (is_svg and ol.get("useCustomColor", True))) and bg_rgb is not None:
+            fg_rgb = _hex_to_rgb(str(ol.get("fillColor") or ""))
+            if fg_rgb is not None:
+                cr = _contrast_ratio(fg_rgb, bg_rgb)
+                has_shadow = isinstance(ol.get("shadow"), dict) and bool(ol["shadow"].get("enabled"))
+                if cr < 2.2 or (cr < 3.0 and not has_shadow):
+                    warnings.append(
+                        f"{label}: fillColor {ol.get('fillColor')} has low contrast ({cr:.2f}:1) "
+                        "against slide background — pick a vivid eye-catching accent (#FFD60A, #FFFFFF, "
+                        "#00F0FF, #FF2D55, #FF6B00) and enable a subtle dark drop shadow."
+                    )
+
+
 def _check_2d_layout_overlap(
     slide_idx: int,
     dims: Tuple[int, int],
@@ -456,15 +589,15 @@ def _check_2d_layout_overlap(
     ss: Dict[str, Any],
     txt: Dict[str, Any],
     warnings: List[str],
-) -> None:
+) -> Optional[Tuple[float, float]]:
     if ss.get("use3D"):
-        return
+        return None
     if not txt.get("headlineEnabled", True):
-        return
+        return None
     clang = txt.get("currentHeadlineLang", "en")
     headline = (txt.get("headlines") or {}).get(clang, "")
     if not headline.strip():
-        return
+        return None
 
     cw, ch = dims
     iw, ih = img_dims
@@ -491,10 +624,6 @@ def _check_2d_layout_overlap(
         lines += max(1, int(est_w // max_text_w) + 1)
 
     line_h = h_size * (float(txt["lineHeight"]) / 100.0)
-    # Match app.js drawText() exact math:
-    # lastLineY = textY + (lines - 1) * line_h
-    # gap = line_h - h_size
-    # subY = lastLineY + h_size + gap = textY + lines * line_h
     headline_h = (lines - 1) * line_h + h_size
 
     sub_h = 0.0
@@ -527,6 +656,7 @@ def _check_2d_layout_overlap(
                 f"may crowd/overlap 2D screenshot (starts at {ss_top / ch * 100:.1f}%, gap {gap_pct:.1f}%). "
                 "Consider increasing screenshot.y, decreasing screenshot.scale, or adjusting text.offsetY/lineHeight."
             )
+        return (text_top, text_bottom)
     elif pos == "bottom":
         text_bottom = ch * (1.0 - offset_y)
         text_top = text_bottom - headline_h
@@ -537,6 +667,8 @@ def _check_2d_layout_overlap(
                 f"may crowd/overlap 2D screenshot (ends at {ss_bottom / ch * 100:.1f}%, gap {gap_pct:.1f}%). "
                 "Consider decreasing screenshot.y or screenshot.scale."
             )
+        return (text_top, text_bottom)
+    return None
 
 
 def validate_project_data(data: Any) -> Tuple[List[str], List[str], List[Dict[str, Any]]]:
@@ -679,6 +811,7 @@ def validate_project_data(data: Any) -> Tuple[List[str], List[str], List[Dict[st
             warnings,
         )
 
+        text_zone: Optional[Tuple[float, float]] = None
         if (
             primary_img_dims is not None
             and isinstance(slide.get("screenshot"), dict)
@@ -689,7 +822,12 @@ def validate_project_data(data: Any) -> Tuple[List[str], List[str], List[Dict[st
             and _is_num(slide["text"].get("lineHeight"))
             and _is_num(slide["text"].get("offsetY"))
         ):
-            _check_2d_layout_overlap(idx, dims, primary_img_dims, slide["screenshot"], slide["text"], warnings)
+            text_zone = _check_2d_layout_overlap(idx, dims, primary_img_dims, slide["screenshot"], slide["text"], warnings)
+
+        if isinstance(slide.get("screenshot"), dict):
+            _check_overlays_geometry_and_contrast(
+                idx, dims, slide.get("background") or {}, slide["screenshot"], text_zone, warnings
+            )
 
         headline_preview = ""
         if isinstance(slide.get("text"), dict) and isinstance(slide["text"].get("headlines"), dict):
