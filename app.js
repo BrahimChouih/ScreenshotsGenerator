@@ -2044,10 +2044,25 @@ function loadState() {
 
                         function checkAllLoaded() {
                             if (loadedCount === totalToLoad) {
+                                // Preload any Google Fonts used across all screenshots
+                                if (typeof loadGoogleFont === 'function') {
+                                    state.screenshots.forEach(ss => {
+                                        if (ss?.text?.headlineFont) loadGoogleFont(ss.text.headlineFont);
+                                        if (ss?.text?.subheadlineFont) loadGoogleFont(ss.text.subheadlineFont);
+                                    });
+                                }
+                                invalidateArtboards();
                                 updateScreenshotList();
                                 syncUIWithState();
                                 updateGradientStopsUI();
                                 updateCanvas();
+
+                                if (document.fonts && document.fonts.ready) {
+                                    document.fonts.ready.then(() => {
+                                        invalidateArtboards();
+                                        updateCanvas();
+                                    });
+                                }
 
                                 if (needsMigration && parsed.screenshots.length > 0) {
                                     showMigrationPrompt();
@@ -2529,13 +2544,38 @@ async function importProjectFromFile(file) {
             }
 
             // Create screenshot entry
+            const screenshotSettings = screenshotData.screenshot || JSON.parse(JSON.stringify(state.defaults.screenshot));
+
+            // Hydrate raster overlay images (imageSrc -> HTMLImageElement) so all slides render immediately
+            const overlays = screenshotSettings.overlays || [];
+            if (screenshotSettings.overlay) {
+                overlays.push(screenshotSettings.overlay);
+                delete screenshotSettings.overlay;
+            }
+            screenshotSettings.overlays = overlays;
+            for (const ol of overlays) {
+                const isVector = ol.type === 'shape' || Boolean(ol.shapeId) || ol.type === 'svg' || Boolean(ol.svgContent);
+                const olSrc = !isVector ? (ol.imageSrc || ol.src) : null;
+                if (olSrc && !(ol.image instanceof HTMLImageElement)) {
+                    const overlayImg = new Image();
+                    await new Promise((resolve) => {
+                        overlayImg.onload = () => {
+                            ol.image = overlayImg;
+                            resolve();
+                        };
+                        overlayImg.onerror = () => resolve();
+                        overlayImg.src = olSrc;
+                    });
+                }
+            }
+
             const screenshot = {
                 image: primaryImage,
                 name: screenshotData.name || 'Imported Screenshot',
                 deviceType: screenshotData.deviceType,
                 localizedImages: localizedImages,
                 background: screenshotData.background || JSON.parse(JSON.stringify(state.defaults.background)),
-                screenshot: screenshotData.screenshot || JSON.parse(JSON.stringify(state.defaults.screenshot)),
+                screenshot: screenshotSettings,
                 text: screenshotData.text || JSON.parse(JSON.stringify(state.defaults.text)),
                 popouts: screenshotData.popouts || [],
                 overrides: screenshotData.overrides || {}
@@ -2544,16 +2584,32 @@ async function importProjectFromFile(file) {
             state.screenshots.push(screenshot);
         }
 
+        // Preload any Google Fonts used across all imported screenshots
+        if (typeof loadGoogleFont === 'function') {
+            state.screenshots.forEach(ss => {
+                if (ss?.text?.headlineFont) loadGoogleFont(ss.text.headlineFont);
+                if (ss?.text?.subheadlineFont) loadGoogleFont(ss.text.subheadlineFont);
+            });
+        }
+
         // Save the imported state
         saveState();
 
         // Update UI
         state.selectedIndex = 0;
+        invalidateArtboards();
         updateProjectSelector();
         updateScreenshotList();
         syncUIWithState();
         updateCanvas();
         updateLanguageButton();
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                invalidateArtboards();
+                updateCanvas();
+            });
+        }
 
         await showAppAlert(`Project "${projectName}" imported successfully with ${state.screenshots.length} screenshot(s)!`, 'success');
     } catch (error) {
@@ -6977,8 +7033,8 @@ function renderScreenshotToCanvas(index, targetCanvas, targetCtx, dims, previewS
         drawScreenshotToContext(targetCtx, dims, img, settings);
     }
 
-    // Draw overlays
-    drawOverlaysToContext(targetCtx, dims, screenshot);
+    // Draw overlays (pass artboard index so async SVG/image loads refresh this inactive artboard)
+    drawOverlaysToContext(targetCtx, dims, screenshot, index);
 
     // Draw popouts
     const popouts = screenshot.popouts || [];
@@ -7392,7 +7448,23 @@ function getOverlayBounds(ol, dims, onLoadCallback = null) {
         );
         if (!img) return null;
     } else {
-        if (!ol.image || !(ol.image instanceof HTMLImageElement)) return null;
+        if (!ol.image || !(ol.image instanceof HTMLImageElement)) {
+            const olSrc = ol.imageSrc || ol.src;
+            if (olSrc && !ol._hydratingImage) {
+                ol._hydratingImage = true;
+                const lazyImg = new Image();
+                lazyImg.onload = () => {
+                    ol.image = lazyImg;
+                    ol._hydratingImage = false;
+                    if (typeof onLoadCallback === 'function') onLoadCallback();
+                };
+                lazyImg.onerror = () => {
+                    ol._hydratingImage = false;
+                };
+                lazyImg.src = olSrc;
+            }
+            return null;
+        }
         img = ol.image;
     }
 
@@ -7765,10 +7837,42 @@ function drawPopoutsToContext(context, dims, popouts, img, screenshotSettings) {
     });
 }
 
-function drawOverlaysToContext(context, dims, screenshot) {
+let _pendingMainOverlayRefresh = false;
+const _pendingArtboardOverlayRefresh = new Set();
+let _overlayRefreshRaf = null;
+
+function scheduleOverlayRefresh(artboardIndex = -1) {
+    if (artboardIndex >= 0) {
+        _pendingArtboardOverlayRefresh.add(artboardIndex);
+    } else {
+        _pendingMainOverlayRefresh = true;
+    }
+    if (_overlayRefreshRaf) return;
+    _overlayRefreshRaf = requestAnimationFrame(() => {
+        _overlayRefreshRaf = null;
+        const refreshMain = _pendingMainOverlayRefresh;
+        const indices = Array.from(_pendingArtboardOverlayRefresh);
+        _pendingMainOverlayRefresh = false;
+        _pendingArtboardOverlayRefresh.clear();
+
+        if (artboardStrip && indices.length > 0) {
+            indices.forEach((idx) => {
+                const c = artboardStrip.querySelector(`.artboard[data-index="${idx}"] .artboard-canvas`);
+                if (c) delete c.dataset.rendered;
+            });
+        }
+        if (refreshMain) {
+            updateCanvas();
+        } else if (indices.length > 0) {
+            updateSidePreviews();
+        }
+    });
+}
+
+function drawOverlaysToContext(context, dims, screenshot, artboardIndex = -1) {
     const overlays = screenshot.screenshot.overlays || [];
     overlays.forEach((ol, idx) => {
-        const b = getOverlayBounds(ol, dims, () => updateCanvas());
+        const b = getOverlayBounds(ol, dims, () => scheduleOverlayRefresh(artboardIndex));
         if (!b) return;
 
         const { img, isVector, x, y, imgWidth, imgHeight, centerX, centerY } = b;

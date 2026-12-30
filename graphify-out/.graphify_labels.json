@@ -61,5 +61,6 @@
   "59": "saveState",
   "60": "updateCanvas",
   "61": "5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce)",
-  "62": "Nested Object Schemas"
+  "62": "Nested Object Schemas",
+  "63": "renderFontList"
 }
