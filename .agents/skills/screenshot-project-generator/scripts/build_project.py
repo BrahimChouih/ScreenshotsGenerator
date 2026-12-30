@@ -472,6 +472,9 @@ def build_overlays(
 
             ol.setdefault("useCustomColor", True if "currentColor" in ol["svgContent"] else False)
             ol.setdefault("fillColor", "#FFFFFF")
+            ol.setdefault("strokeColor", ol["fillColor"])
+            if "strokeWidth" in item and item["strokeWidth"] is not None:
+                ol["strokeWidth"] = float(item["strokeWidth"])
             ol.setdefault("opacity", 100)
             ol.setdefault("flipX", False)
             ol.setdefault("flipY", False)

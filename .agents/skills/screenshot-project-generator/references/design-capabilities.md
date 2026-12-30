@@ -194,4 +194,4 @@ Highlight a key action button, FAB, highlighted row, or breakout widget using `b
    - `shadow.blur`: `0..100`, `opacity`: `0..100`, `x`: `-50..50`, `y`: `-50..100`
    - `frame.width`: `1..50`, `opacity`: `0..100`
    - `headlineSize`: `12..300`, `subheadlineSize`: `12..200`, `offsetY`: `0..100`, `lineHeight`: `80..250`, `subheadlineOpacity`: `0..100`
-   - `overlay.scale`: `10..100`, `x`/`y`: `-50..150`, `rotation`: `-180..180`, `cornerRadius`: `0..100`
+   - `overlay.scale`: `5..120`, `opacity`: `0..100`, `x`/`y`: `-50..150`, `rotation`: `-180..180`, `cornerRadius`: `0..100`, `strokeWidth`: `0..24` (`0.5` step; `0.5..24` on stroke-based shapes and SVGs)

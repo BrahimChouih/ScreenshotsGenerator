@@ -313,8 +313,8 @@ def _validate_screenshot_settings(
                     _check_hex(ol.get("fillColor"), f"{op}.fillColor", errors)
                 if "strokeColor" in ol:
                     _check_hex(ol.get("strokeColor"), f"{op}.strokeColor", errors)
-                if "strokeWidth" in ol:
-                    _check_range(ol.get("strokeWidth"), 0, 12, f"{op}.strokeWidth", errors, warnings)
+                if "strokeWidth" in ol and ol.get("strokeWidth") is not None:
+                    _check_range(ol.get("strokeWidth"), 0, 24, f"{op}.strokeWidth", errors, warnings)
             elif is_svg:
                 svg_content = ol.get("svgContent")
                 if not isinstance(svg_content, str) or "<svg" not in svg_content:
@@ -323,6 +323,10 @@ def _validate_screenshot_settings(
                     errors.append(f"{op}.svgContent: inline SVG must not contain <script> tags")
                 if "fillColor" in ol and ol.get("fillColor"):
                     _check_hex(ol.get("fillColor"), f"{op}.fillColor", errors)
+                if "strokeColor" in ol and ol.get("strokeColor"):
+                    _check_hex(ol.get("strokeColor"), f"{op}.strokeColor", errors)
+                if "strokeWidth" in ol and ol.get("strokeWidth") is not None:
+                    _check_range(ol.get("strokeWidth"), 0, 24, f"{op}.strokeWidth", errors, warnings)
                 if "useCustomColor" in ol and not isinstance(ol.get("useCustomColor"), bool):
                     errors.append(f"{op}.useCustomColor: expected boolean")
             else:

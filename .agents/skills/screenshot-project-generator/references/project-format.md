@@ -219,6 +219,7 @@ Screenshot Editor supports **three** native overlay types inside `screenshot.ove
 }
 ```
 - Built-in `shapeId` values come from `elements-library.js` (e.g., `lightning-flash`, `double-flash`, `sparkle-4pt`, `sparkle-cluster`, `starburst-badge`, `sunburst-rays`, `highlight-pop`, `glow-orb`, `arrow-straight`, `arrow-curved-up`, `arrow-loop`, `arrow-dashed-curve`, `cursor-pointer`, `speech-bubble`, `ribbon-banner`, `circle-solid`, `circle-ring`, `rounded-rect`, `pill-shape`, `triangle-shape`, `star-5pt`, `hexagon-shape`, `diamond-shape`, `heart-shape`, `five-stars`, `verified-check`, `award-seal`, `crown-pro`, `fire-hot`, `shield-secure`, `rocket-launch`, `play-button`, `bell-notify`, `organic-blob-1`, `dots-grid`, `squiggle-wave`, `brush-underline`, `confetti-burst`).
+- `strokeWidth` (`0`–`24`, step `0.5`): On stroke-based shapes (`arrow-curved-up`, `arrow-loop`, `arrow-dashed-curve`, `circle-ring`, `sunburst-rays`, `highlight-pop`, `squiggle-wave`, `brush-underline`), controls line thickness directly (`0.5`–`24`; `0` falls back to the shape's default width). On filled shapes, controls outline width (`0` = no outline) in `strokeColor`.
 
 3. **Self-Contained Custom / Online SVG Overlay (`type: "svg"`)**:
 ```json
@@ -229,6 +230,8 @@ Screenshot Editor supports **three** native overlay types inside `screenshot.ove
   "enabled": true,
   "useCustomColor": true,
   "fillColor": "#FFD60A",
+  "strokeColor": "#FFD60A",
+  "strokeWidth": 0,
   "opacity": 100,
   "flipX": false,
   "flipY": false,
@@ -248,7 +251,8 @@ Screenshot Editor supports **three** native overlay types inside `screenshot.ove
 }
 ```
 - `svgContent` is stored inline in the `.screenshotproject` JSON so the project remains **100% self-contained** with zero external network dependencies.
-- Vector overlays (`shape` and `svg`) support alpha-aware drop shadows directly on the canvas (unlike transparent PNGs).
+- `strokeWidth` (`0`–`24`, normalized to 100-unit viewBox space) & `strokeColor`: On stroke-based SVGs (e.g., Lucide, Tabler, Feather, Heroicons outline), scales stroke thickness proportionally (`0.5`–`24`, omit to preserve original thickness). On filled SVGs (e.g., MDI, FontAwesome solid), adds an outward `paint-order="stroke fill"` outline/thickening in `strokeColor` when `> 0`.
+- Vector overlays (`shape` and `svg`) support alpha-aware drop shadows directly on the canvas (unlike transparent PNGs) and can be dragged directly on the canvas with the mouse.
 - In `campaign-spec.json` for `scripts/build_project.py`, you can also pass `"svgFile": "./icon.svg"` or `"iconify": "mdi:flash"` and `build_project.py` will read/fetch and embed `svgContent` inline automatically.
 
 ### `TextConfig`
