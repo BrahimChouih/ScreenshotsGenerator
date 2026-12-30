@@ -874,6 +874,7 @@ input[type="range"]::-webkit-slider-thumb {
     flex-direction: column;
     align-items: flex-start;
     flex-shrink: 0;
+    width: var(--artboard-width, auto);
     position: relative;
 }
 
@@ -2412,6 +2413,7 @@ input[type="range"]::-webkit-slider-thumb {
 
 .project-dropdown {
     flex: 1;
+    min-width: 0;
     position: relative;
 }
 
@@ -2427,6 +2429,7 @@ input[type="range"]::-webkit-slider-thumb {
     border: 1px solid var(--border-color);
     border-radius: 8px;
     cursor: pointer;
+    overflow: hidden;
     transition: all 0.2s;
 }
 
@@ -2444,7 +2447,9 @@ input[type="range"]::-webkit-slider-thumb {
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
+    flex: 1;
     min-width: 0;
+    overflow: hidden;
 }
 
 .project-trigger-name {
@@ -2454,7 +2459,8 @@ input[type="range"]::-webkit-slider-thumb {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 100%;
+    width: 100%;
+    text-align: left;
 }
 
 .project-trigger-meta {
@@ -2619,6 +2625,7 @@ input[type="range"]::-webkit-slider-thumb {
 .project-buttons {
     display: flex;
     gap: 4px;
+    flex-shrink: 0;
 }
 
 .project-btn {

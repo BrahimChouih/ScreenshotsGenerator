@@ -1215,6 +1215,7 @@ function applyCanvasZoomLayout(anchorClientX = null, anchorClientY = null) {
     // Update artboard gap and canvas display dimensions without re-rendering
     if (artboardStrip) {
         artboardStrip.style.setProperty('--artboard-gap', getArtboardGap() + 'px');
+        artboardStrip.style.setProperty('--artboard-width', displayWidth + 'px');
     }
 
     canvas.style.width = displayWidth + 'px';
@@ -1353,6 +1354,10 @@ function selectArtboard(newIndex, options = {}) {
 
     state.selectedIndex = newIndex;
     updateScreenshotList();
+    const activeListItem = screenshotList?.querySelector(`.screenshot-item[data-index="${newIndex}"]`);
+    if (activeListItem) {
+        activeListItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
     syncUIWithState();
     updateGradientStopsUI();
 
@@ -1612,7 +1617,9 @@ function updateProjectSelector() {
     const currentProject = projects.find(p => p.id === currentProjectId) || projects[0];
 
     // Update trigger display - always use actual state for current project
-    document.getElementById('project-trigger-name').textContent = currentProject.name;
+    const triggerNameEl = document.getElementById('project-trigger-name');
+    triggerNameEl.textContent = currentProject.name;
+    triggerNameEl.title = currentProject.name;
     const count = state.screenshots.length;
     document.getElementById('project-trigger-meta').textContent = `${count} screenshot${count !== 1 ? 's' : ''}`;
 
@@ -6820,6 +6827,7 @@ function updateSidePreviews() {
     const displayHeight = dims.height * previewScale;
 
     artboardStrip.style.setProperty('--artboard-gap', getArtboardGap() + 'px');
+    artboardStrip.style.setProperty('--artboard-width', displayWidth + 'px');
 
     // Empty state: show only #canvas-wrapper centered in the workspace
     if (state.screenshots.length === 0) {
@@ -6868,7 +6876,7 @@ function updateSidePreviews() {
             label.title = displayName;
             label.addEventListener('click', (e) => {
                 e.stopPropagation();
-                selectArtboard(idx, { scrollIntoView: false });
+                selectArtboard(idx, { scrollIntoView: true });
             });
 
             const frame = document.createElement('div');
@@ -6877,7 +6885,7 @@ function updateSidePreviews() {
                 if (isPanningWorkspace || isSpacePressed) return;
                 if (idx !== state.selectedIndex) {
                     e.stopPropagation();
-                    selectArtboard(idx, { scrollIntoView: false });
+                    selectArtboard(idx, { scrollIntoView: true });
                 }
             });
 

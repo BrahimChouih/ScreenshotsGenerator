@@ -1,7 +1,7 @@
 {
   "app.js": {
-    "mtime": 1798663283.1953518,
-    "ast_hash": "6ff91b42da1ef14c794448740c58aec4",
+    "mtime": 1798664102.5456386,
+    "ast_hash": "c2dde8cea212bd72e7fa84e4fdbbde59",
     "semantic_hash": ""
   },
   "electron/main.js": {
@@ -150,33 +150,33 @@
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/scripts/build_project.py": {
-    "mtime": 1798658751.7895658,
-    "ast_hash": "38befe7cbb92d0f8bc6ce65ab9a5e168",
+    "mtime": 1798663706.8797517,
+    "ast_hash": "c34e3165ffeeb06516e6f38a31510d75",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/scripts/validate_project.py": {
-    "mtime": 1798658822.4068742,
-    "ast_hash": "0681c50c087fec9e8c4ecf7584bacf95",
+    "mtime": 1798663706.8710952,
+    "ast_hash": "5166b439841092f8fca9e87cb114c4b5",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/SKILL.md": {
-    "mtime": 1798658822.4199085,
-    "ast_hash": "b2220f30fe8c30f1405c34d1894ae10d",
+    "mtime": 1798663747.05276,
+    "ast_hash": "cdd1189f3c5a2f682f541aa77992f948",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/references/design-capabilities.md": {
-    "mtime": 1798658822.4324667,
-    "ast_hash": "ab6114b5117a0fdbee1ba273a4d13961",
+    "mtime": 1798663747.0870566,
+    "ast_hash": "5d6b6811beb9624dd5d8cb23f4588b6d",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/references/project-format.md": {
-    "mtime": 1798658844.935104,
-    "ast_hash": "2fe4fa7fd8c2f91b33248983ae0be12a",
+    "mtime": 1798663747.0774512,
+    "ast_hash": "0d124083e3000dda9e22d5f8e3699b3c",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/references/validation-workflow.md": {
-    "mtime": 1798658822.4666142,
-    "ast_hash": "210ea42708119d49ec8de239c22b165f",
+    "mtime": 1798663747.0943112,
+    "ast_hash": "80669db43be21acf89566e0fabd5105d",
     "semantic_hash": ""
   },
   "skill-prompt.md": {

@@ -1,7 +1,7 @@
 {
   "app.js": {
-    "mtime": 1798663283.1953518,
-    "ast_hash": "6ff91b42da1ef14c794448740c58aec4",
+    "mtime": 1798664246.508449,
+    "ast_hash": "d97e0f34f33d9cb833b38d3ead9c3a21",
     "semantic_hash": ""
   },
   "electron/main.js": {
