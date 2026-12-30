@@ -6303,10 +6303,13 @@ function initElementsPicker() {
     const categoriesEl = document.getElementById('elements-categories');
     const gridEl = document.getElementById('elements-grid');
     const searchEl = document.getElementById('elements-search-input');
+    const searchClearEl = document.getElementById('elements-search-clear');
     const countEl = document.getElementById('elements-count');
     const swatchesEl = document.getElementById('overlay-color-swatches');
 
     const onlineSearchEl = document.getElementById('online-elements-search-input');
+    const onlineSearchClearEl = document.getElementById('online-search-clear');
+    const onlineSpinnerEl = document.getElementById('online-search-spinner');
     const onlineSuggestionsEl = document.getElementById('online-elements-suggestions');
     const onlineGridEl = document.getElementById('online-elements-grid');
 
@@ -6321,6 +6324,28 @@ function initElementsPicker() {
     let onlineInitialized = false;
     let onlineDebounceTimer = null;
     let onlineSearchSeq = 0;
+
+    function syncClearBtn(inputEl, clearEl) {
+        if (!inputEl || !clearEl) return;
+        clearEl.style.display = inputEl.value.length > 0 ? 'inline-flex' : 'none';
+    }
+
+    function setOnlineLoading(isLoading) {
+        if (onlineSpinnerEl) {
+            onlineSpinnerEl.style.display = isLoading ? 'inline-block' : 'none';
+        }
+        if (onlineSearchClearEl && onlineSearchEl) {
+            onlineSearchClearEl.style.display = (!isLoading && onlineSearchEl.value.length > 0) ? 'inline-flex' : 'none';
+        }
+    }
+
+    function syncOnlineSuggestionPills(query) {
+        if (!onlineSuggestionsEl) return;
+        const normalized = (query || '').trim().toLowerCase();
+        onlineSuggestionsEl.querySelectorAll('.element-cat-btn').forEach(b => {
+            b.setAttribute('aria-pressed', b.textContent.toLowerCase() === normalized ? 'true' : 'false');
+        });
+    }
 
     // Populate quick color swatches
     if (swatchesEl && typeof ELEMENT_SWATCH_COLORS !== 'undefined') {
@@ -6363,7 +6388,7 @@ function initElementsPicker() {
 
         gridEl.innerHTML = '';
         if (filtered.length === 0) {
-            gridEl.innerHTML = '<div class="elements-empty">No matching elements found</div>';
+            gridEl.innerHTML = '<div class="elements-empty">No matching shapes.<br>Try the <strong>Online</strong> tab for 200,000+ icons!</div>';
             return;
         }
 
@@ -6386,20 +6411,25 @@ function initElementsPicker() {
     async function runOnlineSearch(query) {
         if (!onlineGridEl || typeof searchOnlineElements !== 'function') return;
         const q = (query || '').trim();
+        syncOnlineSuggestionPills(q);
+
         if (!q) {
-            onlineGridEl.innerHTML = '<div class="elements-empty">Type a keyword or pick a tag above</div>';
+            setOnlineLoading(false);
+            onlineGridEl.innerHTML = '<div class="elements-empty">Type a keyword or pick a tag above to search 200,000+ icons</div>';
             if (countEl && activeSource === 'online') countEl.textContent = '200k+ online';
             return;
         }
 
         const seq = ++onlineSearchSeq;
-        onlineGridEl.innerHTML = '<div class="elements-empty">Searching Iconify...</div>';
+        setOnlineLoading(true);
         if (countEl && activeSource === 'online') countEl.textContent = 'Searching...';
+        onlineGridEl.innerHTML = Array.from({ length: 12 }, () => '<div class="element-skeleton" aria-hidden="true"></div>').join('');
 
         try {
             const icons = await searchOnlineElements(q, 48);
             if (seq !== onlineSearchSeq) return; // stale request
 
+            setOnlineLoading(false);
             if (countEl && activeSource === 'online') {
                 countEl.textContent = `${icons.length} results`;
             }
@@ -6444,8 +6474,27 @@ function initElementsPicker() {
             });
         } catch (err) {
             if (seq !== onlineSearchSeq) return;
+            setOnlineLoading(false);
             if (countEl && activeSource === 'online') countEl.textContent = 'Offline';
             onlineGridEl.innerHTML = '<div class="elements-empty">Online search unavailable. Use Library or Import SVG offline.</div>';
+        }
+    }
+
+    async function handleSvgFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f =>
+            f.type === 'image/svg+xml' || /\.svg$/i.test(f.name)
+        );
+        for (const file of files) {
+            try {
+                const text = await file.text();
+                const baseName = file.name.replace(/\.svg$/i, '') || 'Imported SVG';
+                const ok = addSvgOverlay(text, baseName);
+                if (!ok && typeof showAppAlert === 'function') {
+                    showAppAlert(`"${file.name}" is not a valid SVG file.`, 'error');
+                }
+            } catch (err) {
+                console.error('SVG file import error:', err);
+            }
         }
     }
 
@@ -6468,6 +6517,7 @@ function initElementsPicker() {
                         onlineInitialized = true;
                         const initialQ = (onlineSearchEl && onlineSearchEl.value.trim()) || 'flash';
                         if (onlineSearchEl && !onlineSearchEl.value.trim()) onlineSearchEl.value = initialQ;
+                        syncClearBtn(onlineSearchEl, onlineSearchClearEl);
                         runOnlineSearch(initialQ);
                     }
                 } else if (activeSource === 'import') {
@@ -6497,14 +6547,33 @@ function initElementsPicker() {
         });
     }
 
+    // Built-in search bar + clear button
     if (searchEl) {
         searchEl.addEventListener('input', (e) => {
             searchQuery = e.target.value;
+            syncClearBtn(searchEl, searchClearEl);
             renderGrid();
+        });
+        searchEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchEl.value) {
+                searchEl.value = '';
+                searchQuery = '';
+                syncClearBtn(searchEl, searchClearEl);
+                renderGrid();
+            }
+        });
+    }
+    if (searchClearEl && searchEl) {
+        searchClearEl.addEventListener('click', () => {
+            searchEl.value = '';
+            searchQuery = '';
+            syncClearBtn(searchEl, searchClearEl);
+            renderGrid();
+            searchEl.focus();
         });
     }
 
-    // Online suggestion pills & debounced search
+    // Online suggestion pills & debounced search + clear button
     if (onlineSuggestionsEl && typeof ONLINE_SUGGESTED_QUERIES !== 'undefined') {
         onlineSuggestionsEl.innerHTML = '';
         ONLINE_SUGGESTED_QUERIES.forEach(tag => {
@@ -6515,9 +6584,7 @@ function initElementsPicker() {
             btn.setAttribute('aria-pressed', 'false');
             btn.addEventListener('click', () => {
                 if (onlineSearchEl) onlineSearchEl.value = tag;
-                onlineSuggestionsEl.querySelectorAll('.element-cat-btn').forEach(b => {
-                    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-                });
+                syncClearBtn(onlineSearchEl, onlineSearchClearEl);
                 runOnlineSearch(tag);
             });
             onlineSuggestionsEl.appendChild(btn);
@@ -6527,12 +6594,34 @@ function initElementsPicker() {
     if (onlineSearchEl) {
         onlineSearchEl.addEventListener('input', (e) => {
             const val = e.target.value;
+            syncClearBtn(onlineSearchEl, onlineSearchClearEl);
             clearTimeout(onlineDebounceTimer);
-            onlineDebounceTimer = setTimeout(() => runOnlineSearch(val), 320);
+            onlineDebounceTimer = setTimeout(() => runOnlineSearch(val), 300);
+        });
+        onlineSearchEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(onlineDebounceTimer);
+                runOnlineSearch(onlineSearchEl.value);
+            } else if (e.key === 'Escape' && onlineSearchEl.value) {
+                onlineSearchEl.value = '';
+                syncClearBtn(onlineSearchEl, onlineSearchClearEl);
+                clearTimeout(onlineDebounceTimer);
+                runOnlineSearch('');
+            }
+        });
+    }
+    if (onlineSearchClearEl && onlineSearchEl) {
+        onlineSearchClearEl.addEventListener('click', () => {
+            onlineSearchEl.value = '';
+            syncClearBtn(onlineSearchEl, onlineSearchClearEl);
+            clearTimeout(onlineDebounceTimer);
+            runOnlineSearch('');
+            onlineSearchEl.focus();
         });
     }
 
-    // SVG file upload import
+    // SVG file upload & drag-and-drop import
     if (svgFileUploadBtn && svgFileInput) {
         svgFileUploadBtn.addEventListener('click', () => svgFileInput.click());
         svgFileUploadBtn.addEventListener('keydown', (e) => {
@@ -6541,20 +6630,20 @@ function initElementsPicker() {
                 svgFileInput.click();
             }
         });
+        svgFileUploadBtn.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            svgFileUploadBtn.classList.add('is-dragover');
+        });
+        svgFileUploadBtn.addEventListener('dragleave', () => {
+            svgFileUploadBtn.classList.remove('is-dragover');
+        });
+        svgFileUploadBtn.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            svgFileUploadBtn.classList.remove('is-dragover');
+            await handleSvgFiles(e.dataTransfer?.files);
+        });
         svgFileInput.addEventListener('change', async (e) => {
-            const files = Array.from(e.target.files || []);
-            for (const file of files) {
-                try {
-                    const text = await file.text();
-                    const baseName = file.name.replace(/\.svg$/i, '') || 'Imported SVG';
-                    const ok = addSvgOverlay(text, baseName);
-                    if (!ok && typeof showAppAlert === 'function') {
-                        showAppAlert(`"${file.name}" is not a valid SVG file.`, 'error');
-                    }
-                } catch (err) {
-                    console.error('SVG file import error:', err);
-                }
-            }
+            await handleSvgFiles(e.target.files);
             svgFileInput.value = '';
         });
     }

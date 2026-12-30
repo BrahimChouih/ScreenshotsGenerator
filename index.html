@@ -1050,60 +1050,104 @@
                 <div class="tab-content" id="tab-overlay">
                     <div class="elements-picker-section">
                         <div class="elements-picker-header">
-                            <span class="control-label" style="margin-bottom: 0;">Elements &amp; Shapes</span>
-                            <span class="elements-count" id="elements-count"></span>
+                            <span class="elements-picker-title">Elements &amp; Shapes</span>
+                            <span class="elements-count-badge" id="elements-count">38 items</span>
                         </div>
 
                         <div class="elements-source-tabs" id="elements-source-tabs" role="toolbar" aria-label="Element sources">
-                            <button type="button" class="elements-source-tab" data-source="library" aria-pressed="true">Library</button>
-                            <button type="button" class="elements-source-tab" data-source="online" aria-pressed="false">Online 200k+</button>
-                            <button type="button" class="elements-source-tab" data-source="import" aria-pressed="false">Import SVG</button>
+                            <button type="button" class="elements-source-tab" data-source="library" aria-pressed="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                                    <circle cx="17.5" cy="17.5" r="3.5"></circle>
+                                </svg>
+                                Library
+                            </button>
+                            <button type="button" class="elements-source-tab" data-source="online" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+                                </svg>
+                                Online
+                            </button>
+                            <button type="button" class="elements-source-tab" data-source="import" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                SVG
+                            </button>
                         </div>
 
                         <!-- Built-in Library Panel -->
                         <div id="elements-panel-library">
-                            <div class="elements-search-wrapper">
+                            <div class="elements-search-bar">
                                 <svg class="elements-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <circle cx="11" cy="11" r="8"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input type="text" id="elements-search-input" class="elements-search-input" placeholder="Search flashes, arrows, badges..." aria-label="Search built-in elements">
+                                <input type="text" id="elements-search-input" class="elements-search-input" placeholder="Search flashes, arrows, badges..." autocomplete="off" spellcheck="false" aria-label="Search built-in elements">
+                                <button type="button" class="elements-search-clear" id="elements-search-clear" aria-label="Clear search" style="display: none;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
                             </div>
                             <div class="elements-categories" id="elements-categories" role="toolbar" aria-label="Element categories">
                                 <!-- Category pills populated by JS -->
                             </div>
-                            <div class="elements-grid" id="elements-grid" role="list" aria-label="Predefined elements">
-                                <!-- Elements populated by JS -->
+                            <div class="elements-grid-frame">
+                                <div class="elements-grid" id="elements-grid" role="list" aria-label="Predefined elements">
+                                    <!-- Elements populated by JS -->
+                                </div>
                             </div>
                         </div>
 
                         <!-- Online Iconify Search Panel -->
                         <div id="elements-panel-online" style="display: none;">
-                            <div class="elements-search-wrapper">
+                            <div class="elements-search-bar" id="online-search-bar">
                                 <svg class="elements-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <circle cx="11" cy="11" r="8"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input type="text" id="online-elements-search-input" class="elements-search-input" placeholder="Search 200,000+ SVG icons (e.g. flash, fire, arrow)..." aria-label="Search online SVG elements">
+                                <input type="text" id="online-elements-search-input" class="elements-search-input" placeholder="Search 200,000+ vector icons..." autocomplete="off" spellcheck="false" aria-label="Search online SVG elements">
+                                <span class="elements-search-spinner" id="online-search-spinner" aria-hidden="true" style="display: none;"></span>
+                                <button type="button" class="elements-search-clear" id="online-search-clear" aria-label="Clear online search" style="display: none;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
                             </div>
                             <div class="elements-categories" id="online-elements-suggestions" role="toolbar" aria-label="Suggested online searches">
                                 <!-- Suggested query pills populated by JS -->
                             </div>
-                            <div class="elements-grid" id="online-elements-grid" role="list" aria-label="Online elements">
-                                <!-- Online SVG icons populated by JS -->
+                            <div class="elements-grid-frame">
+                                <div class="elements-grid" id="online-elements-grid" role="list" aria-label="Online elements">
+                                    <!-- Online SVG icons populated by JS -->
+                                </div>
                             </div>
                             <div class="online-elements-attribution">Powered by Iconify · Embedded offline as inline SVG</div>
                         </div>
 
                         <!-- SVG Import Panel -->
                         <div id="elements-panel-import" style="display: none;">
-                            <div class="bg-image-upload svg-import-dropzone" id="svg-file-upload-btn" role="button" tabindex="0" aria-label="Upload SVG file">
-                                <p>Click to upload <strong>.svg</strong> file(s)</p>
+                            <div class="svg-import-dropzone" id="svg-file-upload-btn" role="button" tabindex="0" aria-label="Upload or drop SVG file">
+                                <svg class="svg-import-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <span class="svg-import-title">Upload or drop <strong>.svg</strong> files</span>
+                                <span class="svg-import-subtitle">Embedded inline &amp; fully recolorable</span>
                             </div>
                             <input type="file" id="svg-file-input" accept=".svg,image/svg+xml" multiple hidden>
-                            <label class="control-label" for="svg-paste-input" style="margin-top: 10px;">Or paste SVG code</label>
+                            <label class="control-label" for="svg-paste-input" style="margin-top: 10px;">Or paste SVG markup</label>
                             <textarea id="svg-paste-input" class="svg-paste-input" rows="4" placeholder='<svg viewBox="0 0 100 100">...</svg>'></textarea>
-                            <button type="button" class="add-overlay-btn svg-paste-submit-btn" id="svg-paste-add-btn">
+                            <button type="button" class="svg-paste-submit-btn" id="svg-paste-add-btn">
                                 Add Custom SVG
                             </button>
                         </div>
