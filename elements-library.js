@@ -101,8 +101,11 @@ const ELEMENTS_LIBRARY = [
         viewBox: '0 0 100 100',
         defaultColor: '#FFD60A',
         defaultScale: 26,
-        renderSvg: (fill, stroke, sw) =>
-            `<g fill="none" stroke="${fill}" stroke-width="${Math.max(4, sw + 5)}" stroke-linecap="round">
+        isStrokeShape: true,
+        defaultStrokeWidth: 6,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 6;
+            return `<g fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round">
                 <line x1="50" y1="10" x2="50" y2="24"/>
                 <line x1="50" y1="76" x2="50" y2="90"/>
                 <line x1="10" y1="50" x2="24" y2="50"/>
@@ -111,7 +114,8 @@ const ELEMENTS_LIBRARY = [
                 <line x1="68" y1="68" x2="78" y2="78"/>
                 <line x1="78" y1="22" x2="68" y2="32"/>
                 <line x1="32" y1="68" x2="22" y2="78"/>
-            </g>`
+            </g>`;
+        }
     },
     {
         id: 'highlight-pop',
@@ -121,14 +125,18 @@ const ELEMENTS_LIBRARY = [
         viewBox: '0 0 100 100',
         defaultColor: '#FFFFFF',
         defaultScale: 22,
-        renderSvg: (fill) =>
-            `<g fill="none" stroke="${fill}" stroke-width="7" stroke-linecap="round">
+        isStrokeShape: true,
+        defaultStrokeWidth: 7,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 7;
+            return `<g fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round">
                 <line x1="22" y1="72" x2="42" y2="52"/>
                 <line x1="16" y1="42" x2="36" y2="38"/>
                 <line x1="52" y1="18" x2="48" y2="38"/>
                 <line x1="76" y1="28" x2="60" y2="44"/>
                 <line x1="84" y1="58" x2="64" y2="56"/>
-            </g>`
+            </g>`;
+        }
     },
     {
         id: 'glow-orb',
@@ -169,11 +177,15 @@ const ELEMENTS_LIBRARY = [
         viewBox: '0 0 100 100',
         defaultColor: '#FFFFFF',
         defaultScale: 25,
-        renderSvg: (fill) =>
-            `<g fill="none" stroke="${fill}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        isStrokeShape: true,
+        defaultStrokeWidth: 7,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 7;
+            return `<g fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 78 C20 42, 46 26, 80 28"/>
                 <polyline points="64,14 82,28 66,44"/>
-            </g>`
+            </g>`;
+        }
     },
     {
         id: 'arrow-loop',
@@ -183,11 +195,15 @@ const ELEMENTS_LIBRARY = [
         viewBox: '0 0 100 100',
         defaultColor: '#FFD60A',
         defaultScale: 26,
-        renderSvg: (fill) =>
-            `<g fill="none" stroke="${fill}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+        isStrokeShape: true,
+        defaultStrokeWidth: 6.5,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 6.5;
+            return `<g fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 74 C36 78, 56 54, 48 36 C42 22, 26 30, 32 44 C38 58, 66 54, 82 28"/>
                 <polyline points="66,26 83,26 83,43"/>
-            </g>`
+            </g>`;
+        }
     },
     {
         id: 'arrow-dashed-curve',
@@ -197,11 +213,17 @@ const ELEMENTS_LIBRARY = [
         viewBox: '0 0 100 100',
         defaultColor: '#FFFFFF',
         defaultScale: 26,
-        renderSvg: (fill) =>
-            `<g fill="none" stroke="${fill}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 76 C24 38, 54 24, 80 30" stroke-dasharray="10 9"/>
+        isStrokeShape: true,
+        defaultStrokeWidth: 6,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 6;
+            const dash = (w * 1.65).toFixed(1);
+            const gap = (w * 1.5).toFixed(1);
+            return `<g fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 76 C24 38, 54 24, 80 30" stroke-dasharray="${dash} ${gap}"/>
                 <polyline points="66,18 82,30 66,44"/>
-            </g>`
+            </g>`;
+        }
     },
     {
         id: 'cursor-pointer',
@@ -257,8 +279,12 @@ const ELEMENTS_LIBRARY = [
         viewBox: '0 0 100 100',
         defaultColor: '#FFFFFF',
         defaultScale: 30,
-        renderSvg: (fill) =>
-            `<circle cx="50" cy="50" r="38" fill="none" stroke="${fill}" stroke-width="10"/>`
+        isStrokeShape: true,
+        defaultStrokeWidth: 10,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 10;
+            return `<circle cx="50" cy="50" r="38" fill="none" stroke="${fill}" stroke-width="${w}"/>`;
+        }
     },
     {
         id: 'rounded-rect',
@@ -493,22 +519,30 @@ const ELEMENTS_LIBRARY = [
         name: 'Squiggle Wave',
         category: 'decorative',
         keywords: ['wave', 'squiggle', 'underline', 'line', 'decor'],
-        viewBox: '0 0 120 40',
+        viewBox: '0 0 120 48',
         defaultColor: '#32ADE6',
         defaultScale: 38,
-        renderSvg: (fill) =>
-            `<path d="M8 24 Q 21 8, 34 24 T 60 24 T 86 24 T 112 24" fill="none" stroke="${fill}" stroke-width="8" stroke-linecap="round"/>`
+        isStrokeShape: true,
+        defaultStrokeWidth: 8,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 8;
+            return `<path d="M8 28 Q 21 12, 34 28 T 60 28 T 86 28 T 112 28" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"/>`;
+        }
     },
     {
         id: 'brush-underline',
         name: 'Brush Underline',
         category: 'decorative',
         keywords: ['underline', 'swash', 'brush', 'accent', 'highlight', 'text'],
-        viewBox: '0 0 160 32',
+        viewBox: '0 0 160 44',
         defaultColor: '#FFD60A',
         defaultScale: 45,
-        renderSvg: (fill) =>
-            `<path d="M6 22 Q 80 4, 154 18" fill="none" stroke="${fill}" stroke-width="9" stroke-linecap="round"/>`
+        isStrokeShape: true,
+        defaultStrokeWidth: 9,
+        renderSvg: (fill, stroke, sw) => {
+            const w = sw > 0 ? sw : 9;
+            return `<path d="M6 28 Q 80 10, 154 24" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"/>`;
+        }
     },
     {
         id: 'confetti-burst',
@@ -538,28 +572,45 @@ function getElementDefinition(shapeId) {
     return ELEMENTS_LIBRARY.find(el => el.id === shapeId) || null;
 }
 
-function getElementSvgString(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidth = 0) {
+function getElementSvgString(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidth = null) {
     const def = getElementDefinition(shapeId);
     if (!def) return '';
     const fill = fillColor || def.defaultColor || '#FFFFFF';
     const stroke = strokeColor || '#FFFFFF';
-    const sw = Number(strokeWidth) || 0;
+    let sw = (strokeWidth !== undefined && strokeWidth !== null) ? Number(strokeWidth) : 0;
+    if (def.isStrokeShape && (!sw || sw <= 0)) {
+        sw = def.defaultStrokeWidth || 7;
+    }
     const inner = def.renderSvg(fill, stroke, sw);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${def.viewBox}">${inner}</svg>`;
+
+    // Pad viewBox slightly when stroke is very thick so edges never clip
+    let viewBox = def.viewBox;
+    const extraPad = def.isStrokeShape ? Math.max(0, (sw - 14) / 2) : Math.max(0, sw / 2);
+    if (extraPad > 0) {
+        const vb = def.viewBox.trim().split(/[\s,]+/).map(Number);
+        if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+            const p = Number(extraPad.toFixed(2));
+            viewBox = `${(vb[0] - p).toFixed(2)} ${(vb[1] - p).toFixed(2)} ${(vb[2] + p * 2).toFixed(2)} ${(vb[3] + p * 2).toFixed(2)}`;
+        }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${inner}</svg>`;
 }
 
-function getElementSvgDataUrl(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidth = 0) {
+function getElementSvgDataUrl(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidth = null) {
     const svg = getElementSvgString(shapeId, fillColor, strokeColor, strokeWidth);
     if (!svg) return '';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
-function getElementImage(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidth = 0, onLoadCallback = null) {
+function getElementImage(shapeId, fillColor, strokeColor = '#FFFFFF', strokeWidth = null, onLoadCallback = null) {
     const def = getElementDefinition(shapeId);
     if (!def) return null;
     const fill = fillColor || def.defaultColor || '#FFFFFF';
     const stroke = strokeColor || '#FFFFFF';
-    const sw = Number(strokeWidth) || 0;
+    let sw = (strokeWidth !== undefined && strokeWidth !== null) ? Number(strokeWidth) : 0;
+    if (def.isStrokeShape && (!sw || sw <= 0)) {
+        sw = def.defaultStrokeWidth || 7;
+    }
     const key = `shape|${shapeId}|${fill}|${stroke}|${sw}`;
 
     return _loadCachedSvgDataUrl(key, getElementSvgDataUrl(shapeId, fill, stroke, sw), onLoadCallback);
@@ -635,13 +686,127 @@ function isSvgMonochrome(svgContent) {
     return unique.size <= 1;
 }
 
+const _SVG_SHAPE_TAGS = new Set(['path', 'circle', 'ellipse', 'rect', 'polygon', 'polyline', 'line']);
+
+function _getSvgNodeProp(node, prop) {
+    if (node.style && node.style.getPropertyValue) {
+        const styleVal = node.style.getPropertyValue(prop);
+        if (styleVal && styleVal.trim()) return styleVal.trim();
+    }
+    const attrVal = node.getAttribute(prop);
+    return attrVal !== null ? attrVal.trim() : null;
+}
+
+function _setSvgNodeProp(node, prop, value) {
+    if (node.style && node.style.removeProperty) {
+        node.style.removeProperty(prop);
+        if (node.getAttribute('style') === '') {
+            node.removeAttribute('style');
+        }
+    }
+    node.setAttribute(prop, String(value));
+}
+
+function _parseViewBox(svgEl) {
+    const vb = (svgEl.getAttribute('viewBox') || '0 0 100 100').trim().split(/[\s,]+/).map(Number);
+    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+        return { x: vb[0], y: vb[1], w: vb[2], h: vb[3], size: Math.max(vb[2], vb[3]) };
+    }
+    return { x: 0, y: 0, w: 100, h: 100, size: 100 };
+}
+
+function _analyzeSvgElement(svgEl) {
+    const vb = _parseViewBox(svgEl);
+    let strokedCount = 0;
+    let filledOnlyCount = 0;
+    const strokeWidths = [];
+
+    function walk(node, inherited) {
+        if (!node || node.nodeType !== 1) return;
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'defs' || tag === 'clippath' || tag === 'mask' || tag === 'title' || tag === 'desc') return;
+
+        const ownFill = _getSvgNodeProp(node, 'fill');
+        const ownStroke = _getSvgNodeProp(node, 'stroke');
+        const ownSw = _getSvgNodeProp(node, 'stroke-width');
+
+        const cur = {
+            fill: ownFill !== null ? ownFill : inherited.fill,
+            stroke: ownStroke !== null ? ownStroke : inherited.stroke,
+            strokeWidth: ownSw !== null ? parseFloat(ownSw) : inherited.strokeWidth,
+            hasExplicitSw: ownSw !== null ? true : inherited.hasExplicitSw
+        };
+
+        if (_SVG_SHAPE_TAGS.has(tag)) {
+            const hasStroke = Boolean(cur.stroke && cur.stroke.toLowerCase() !== 'none');
+            const hasFill = Boolean(cur.fill && cur.fill.toLowerCase() !== 'none');
+            if (hasStroke) {
+                strokedCount++;
+                const swVal = Number.isFinite(cur.strokeWidth) && cur.strokeWidth > 0 ? cur.strokeWidth : 1;
+                strokeWidths.push(swVal);
+            } else if (hasFill) {
+                filledOnlyCount++;
+            }
+        }
+
+        for (let i = 0; i < node.children.length; i++) {
+            walk(node.children[i], cur);
+        }
+    }
+
+    walk(svgEl, { fill: 'black', stroke: 'none', strokeWidth: 1, hasExplicitSw: false });
+
+    const isStrokeBased = strokedCount > 0 && strokedCount >= filledOnlyCount;
+    let baseStrokeWidth = 0;
+    if (isStrokeBased && strokeWidths.length > 0) {
+        strokeWidths.sort((a, b) => a - b);
+        baseStrokeWidth = strokeWidths[Math.floor(strokeWidths.length / 2)];
+    }
+    const defaultNormalizedWidth = isStrokeBased && baseStrokeWidth > 0
+        ? Math.max(0.5, Math.min(24, Math.round((baseStrokeWidth / vb.size) * 100 * 2) / 2))
+        : 0;
+
+    return {
+        isStrokeBased,
+        vb,
+        baseStrokeWidth,
+        defaultNormalizedWidth
+    };
+}
+
 /**
- * Prepare custom SVG markup for rendering, optionally applying a fillColor tint.
+ * Inspect an SVG string to determine if it is stroke-based (like Lucide/Tabler line icons)
+ * or fill-based (like MDI/FontAwesome solid icons) and compute its normalized stroke width.
  */
-function prepareCustomSvgString(svgContent, fillColor = null, useCustomColor = false) {
+function analyzeSvgStroke(svgContent) {
+    const clean = sanitizeSvgContent(svgContent);
+    if (!clean) {
+        return { isStrokeBased: false, baseStrokeWidth: 0, defaultNormalizedWidth: 0, vb: { x: 0, y: 0, w: 100, h: 100, size: 100 } };
+    }
+    try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(clean, 'image/svg+xml');
+        const svgEl = doc.querySelector('svg');
+        if (!svgEl) {
+            return { isStrokeBased: false, baseStrokeWidth: 0, defaultNormalizedWidth: 0, vb: { x: 0, y: 0, w: 100, h: 100, size: 100 } };
+        }
+        return _analyzeSvgElement(svgEl);
+    } catch (e) {
+        return { isStrokeBased: false, baseStrokeWidth: 0, defaultNormalizedWidth: 0, vb: { x: 0, y: 0, w: 100, h: 100, size: 100 } };
+    }
+}
+
+/**
+ * Prepare custom SVG markup for rendering, optionally applying a fillColor tint
+ * and/or strokeWidth thickness adjustment (works for both stroke-based and filled SVGs).
+ */
+function prepareCustomSvgString(svgContent, fillColor = null, useCustomColor = false, strokeWidth = null, strokeColor = null) {
     const clean = sanitizeSvgContent(svgContent);
     if (!clean) return '';
-    if (!useCustomColor || !fillColor) return clean;
+
+    const hasRecolor = Boolean(useCustomColor && fillColor);
+    const hasStrokeAdjust = strokeWidth !== null && strokeWidth !== undefined && Number.isFinite(Number(strokeWidth));
+    if (!hasRecolor && !hasStrokeAdjust) return clean;
 
     try {
         const parser = new DOMParser();
@@ -649,25 +814,114 @@ function prepareCustomSvgString(svgContent, fillColor = null, useCustomColor = f
         const svgEl = doc.querySelector('svg');
         if (!svgEl) return clean;
 
-        svgEl.setAttribute('color', fillColor);
-        const shapeNodes = svgEl.querySelectorAll('path, circle, ellipse, rect, polygon, polyline, line, g');
-        let hadExplicitPaint = false;
+        if (hasRecolor) {
+            svgEl.setAttribute('color', fillColor);
+            const shapeNodes = svgEl.querySelectorAll('path, circle, ellipse, rect, polygon, polyline, line, g');
+            let hadExplicitPaint = false;
 
-        shapeNodes.forEach(node => {
-            const fillAttr = node.getAttribute('fill');
-            const strokeAttr = node.getAttribute('stroke');
-            if (fillAttr && fillAttr.toLowerCase() !== 'none' && !fillAttr.startsWith('url(')) {
-                node.setAttribute('fill', fillColor);
-                hadExplicitPaint = true;
-            }
-            if (strokeAttr && strokeAttr.toLowerCase() !== 'none' && !strokeAttr.startsWith('url(')) {
-                node.setAttribute('stroke', fillColor);
-                hadExplicitPaint = true;
-            }
-        });
+            shapeNodes.forEach(node => {
+                const fillAttr = _getSvgNodeProp(node, 'fill');
+                const strokeAttr = _getSvgNodeProp(node, 'stroke');
+                if (fillAttr && fillAttr.toLowerCase() !== 'none' && !fillAttr.startsWith('url(')) {
+                    _setSvgNodeProp(node, 'fill', fillColor);
+                    hadExplicitPaint = true;
+                }
+                if (strokeAttr && strokeAttr.toLowerCase() !== 'none' && !strokeAttr.startsWith('url(')) {
+                    _setSvgNodeProp(node, 'stroke', fillColor);
+                    hadExplicitPaint = true;
+                }
+            });
 
-        if (!hadExplicitPaint) {
-            svgEl.setAttribute('fill', fillColor);
+            if (!hadExplicitPaint) {
+                svgEl.setAttribute('fill', fillColor);
+            }
+        }
+
+        if (hasStrokeAdjust) {
+            const info = _analyzeSvgElement(svgEl);
+            const sw = Number(strokeWidth);
+            const vb = info.vb;
+
+            if (info.isStrokeBased && sw > 0 && info.baseStrokeWidth > 0) {
+                const targetSvgSw = sw * (vb.size / 100);
+                const scale = targetSvgSw / info.baseStrokeWidth;
+
+                if (Math.abs(scale - 1) > 0.01) {
+                    const walkScale = (node, hasAncestorExplicitSw, inheritedStroke) => {
+                        if (!node || node.nodeType !== 1) return;
+                        const tag = node.tagName.toLowerCase();
+                        if (tag === 'defs' || tag === 'clippath' || tag === 'mask') return;
+
+                        const ownStroke = _getSvgNodeProp(node, 'stroke');
+                        const curStroke = ownStroke !== null ? ownStroke : inheritedStroke;
+                        const ownSw = _getSvgNodeProp(node, 'stroke-width');
+                        let explicitSw = hasAncestorExplicitSw;
+
+                        if (ownSw !== null) {
+                            const parsed = parseFloat(ownSw);
+                            if (Number.isFinite(parsed) && parsed > 0) {
+                                _setSvgNodeProp(node, 'stroke-width', Number((parsed * scale).toFixed(3)));
+                                explicitSw = true;
+                            }
+                        } else if (_SVG_SHAPE_TAGS.has(tag) && curStroke && curStroke.toLowerCase() !== 'none' && !explicitSw) {
+                            _setSvgNodeProp(node, 'stroke-width', Number(targetSvgSw.toFixed(3)));
+                        }
+
+                        for (let i = 0; i < node.children.length; i++) {
+                            walkScale(node.children[i], explicitSw, curStroke);
+                        }
+                    };
+
+                    walkScale(svgEl, false, 'none');
+
+                    // Pad viewBox when thickening so strokes never clip at SVG boundaries
+                    if (targetSvgSw > info.baseStrokeWidth) {
+                        const pad = (targetSvgSw - info.baseStrokeWidth) / 2;
+                        const nx = vb.x - pad;
+                        const ny = vb.y - pad;
+                        const nw = vb.w + pad * 2;
+                        const nh = vb.h + pad * 2;
+                        svgEl.setAttribute('viewBox', `${nx.toFixed(3)} ${ny.toFixed(3)} ${nw.toFixed(3)} ${nh.toFixed(3)}`);
+                        svgEl.setAttribute('width', nw.toFixed(3));
+                        svgEl.setAttribute('height', nh.toFixed(3));
+                    }
+                }
+            } else if (!info.isStrokeBased && sw > 0) {
+                const targetSvgSw = sw * (vb.size / 100);
+                const effectiveStrokeColor = strokeColor || fillColor || '#FFFFFF';
+
+                const walkOutline = (node, inheritedFill) => {
+                    if (!node || node.nodeType !== 1) return;
+                    const tag = node.tagName.toLowerCase();
+                    if (tag === 'defs' || tag === 'clippath' || tag === 'mask') return;
+
+                    const ownFill = _getSvgNodeProp(node, 'fill');
+                    const curFill = ownFill !== null ? ownFill : inheritedFill;
+
+                    if (_SVG_SHAPE_TAGS.has(tag) && curFill && curFill.toLowerCase() !== 'none') {
+                        _setSvgNodeProp(node, 'stroke', effectiveStrokeColor);
+                        _setSvgNodeProp(node, 'stroke-width', Number(targetSvgSw.toFixed(3)));
+                        _setSvgNodeProp(node, 'stroke-linejoin', 'round');
+                        _setSvgNodeProp(node, 'stroke-linecap', 'round');
+                        _setSvgNodeProp(node, 'paint-order', 'stroke fill');
+                    }
+
+                    for (let i = 0; i < node.children.length; i++) {
+                        walkOutline(node.children[i], curFill);
+                    }
+                };
+
+                walkOutline(svgEl, 'black');
+
+                const pad = targetSvgSw / 2;
+                const nx = vb.x - pad;
+                const ny = vb.y - pad;
+                const nw = vb.w + pad * 2;
+                const nh = vb.h + pad * 2;
+                svgEl.setAttribute('viewBox', `${nx.toFixed(3)} ${ny.toFixed(3)} ${nw.toFixed(3)} ${nh.toFixed(3)}`);
+                svgEl.setAttribute('width', nw.toFixed(3));
+                svgEl.setAttribute('height', nh.toFixed(3));
+            }
         }
 
         return new XMLSerializer().serializeToString(svgEl);
@@ -676,10 +930,15 @@ function prepareCustomSvgString(svgContent, fillColor = null, useCustomColor = f
     }
 }
 
-function getCustomSvgImage(svgContent, fillColor = null, useCustomColor = false, onLoadCallback = null) {
-    const prepared = prepareCustomSvgString(svgContent, fillColor, useCustomColor);
+function getCustomSvgImage(svgContent, fillColor = null, useCustomColor = false, strokeWidth = null, strokeColor = null, onLoadCallback = null) {
+    if (typeof strokeWidth === 'function') {
+        onLoadCallback = strokeWidth;
+        strokeWidth = null;
+        strokeColor = null;
+    }
+    const prepared = prepareCustomSvgString(svgContent, fillColor, useCustomColor, strokeWidth, strokeColor);
     if (!prepared) return null;
-    const key = `svg|${useCustomColor ? fillColor : 'orig'}|${prepared}`;
+    const key = `svg|${prepared}`;
     const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(prepared);
     return _loadCachedSvgDataUrl(key, dataUrl, onLoadCallback);
 }

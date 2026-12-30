@@ -264,7 +264,7 @@ function addShapeOverlay(shapeId) {
         enabled: true,
         fillColor: def.defaultColor || '#FFFFFF',
         strokeColor: '#FFFFFF',
-        strokeWidth: 0,
+        strokeWidth: def.isStrokeShape ? (def.defaultStrokeWidth || 7) : 0,
         opacity: 100,
         flipX: false,
         flipY: false,
@@ -303,6 +303,8 @@ function addSvgOverlay(rawSvgContent, name = 'Custom SVG', options = {}) {
 
     const defaultMonochrome = typeof isSvgMonochrome === 'function' ? isSvgMonochrome(cleanSvg) : true;
     const useCustomColor = options.useCustomColor !== undefined ? Boolean(options.useCustomColor) : defaultMonochrome;
+    const strokeInfo = typeof analyzeSvgStroke === 'function' ? analyzeSvgStroke(cleanSvg) : { defaultNormalizedWidth: 0 };
+    const defaultFillColor = options.fillColor || '#FFFFFF';
 
     const newOverlay = {
         type: 'svg',
@@ -310,7 +312,9 @@ function addSvgOverlay(rawSvgContent, name = 'Custom SVG', options = {}) {
         svgContent: cleanSvg,
         enabled: true,
         useCustomColor: useCustomColor,
-        fillColor: options.fillColor || '#FFFFFF',
+        fillColor: defaultFillColor,
+        strokeColor: options.strokeColor || defaultFillColor,
+        strokeWidth: options.strokeWidth !== undefined ? options.strokeWidth : strokeInfo.defaultNormalizedWidth,
         opacity: options.opacity !== undefined ? options.opacity : 100,
         flipX: false,
         flipY: false,
@@ -387,7 +391,7 @@ function updateOverlaysList() {
             const svgMarkup = getElementSvgString(ol.shapeId, ol.fillColor, ol.strokeColor, ol.strokeWidth);
             thumb = `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;padding:4px;">${svgMarkup}</div>`;
         } else if (isSvg && typeof prepareCustomSvgString === 'function') {
-            const svgMarkup = prepareCustomSvgString(ol.svgContent, ol.fillColor, ol.useCustomColor !== false);
+            const svgMarkup = prepareCustomSvgString(ol.svgContent, ol.fillColor, ol.useCustomColor !== false, ol.strokeWidth, ol.strokeColor);
             thumb = `<div class="overlay-item-thumb" style="display:flex;align-items:center;justify-content:center;padding:4px;">${svgMarkup}</div>`;
         } else {
             // Recovery logic: if we have imageSrc but no proper image object, reload it
@@ -2710,13 +2714,17 @@ function syncUIWithState() {
         const customColorToggleGroup = document.getElementById('overlay-custom-color-toggle-group');
         const customColorToggle = document.getElementById('overlay-use-custom-color-toggle');
         const fillColorGroup = document.getElementById('overlay-fill-color-group');
+        const fillColorLabel = document.getElementById('overlay-fill-color-label');
         const strokeControls = document.getElementById('overlay-stroke-controls');
+        const strokeColorGroup = document.getElementById('overlay-stroke-color-group');
+        const strokeWidthLabel = document.getElementById('overlay-stroke-width-label');
+        const strokeWidthInput = document.getElementById('overlay-stroke-width');
         const photoGroup = document.getElementById('overlay-photo-group');
         const cornerRadiusGroup = document.getElementById('overlay-corner-radius-group');
 
         if (shapeControls) shapeControls.style.display = isVector ? 'block' : 'none';
         if (customColorToggleGroup) customColorToggleGroup.style.display = isSvg ? 'block' : 'none';
-        if (strokeControls) strokeControls.style.display = isShape ? 'block' : 'none';
+        if (strokeControls) strokeControls.style.display = isVector ? 'block' : 'none';
         if (photoGroup) photoGroup.style.display = isVector ? 'none' : 'block';
         if (cornerRadiusGroup) cornerRadiusGroup.style.display = isVector ? 'none' : 'block';
 
@@ -2725,14 +2733,34 @@ function syncUIWithState() {
             if (customColorToggle) customColorToggle.classList.toggle('active', useCustomColor);
             if (fillColorGroup) fillColorGroup.style.display = useCustomColor ? 'block' : 'none';
 
+            const shapeDef = (isShape && typeof getElementDefinition === 'function')
+                ? getElementDefinition(currentOverlay.shapeId)
+                : null;
+            const svgStrokeInfo = (isSvg && typeof analyzeSvgStroke === 'function')
+                ? analyzeSvgStroke(currentOverlay.svgContent)
+                : null;
+            const isStrokeOnly = isShape
+                ? Boolean(shapeDef && shapeDef.isStrokeShape)
+                : Boolean(svgStrokeInfo && svgStrokeInfo.isStrokeBased);
+
+            if (fillColorLabel) fillColorLabel.textContent = isStrokeOnly ? 'Color' : 'Fill Color';
+            if (strokeColorGroup) strokeColorGroup.style.display = isStrokeOnly ? 'none' : 'block';
+            if (strokeWidthLabel) strokeWidthLabel.textContent = isStrokeOnly ? 'Stroke Width' : 'Outline Width';
+            if (strokeWidthInput) strokeWidthInput.min = isStrokeOnly ? '0.5' : '0';
+
             const fillColor = currentOverlay.fillColor || '#FFFFFF';
-            const strokeColor = currentOverlay.strokeColor || '#FFFFFF';
-            const strokeWidth = currentOverlay.strokeWidth || 0;
+            const strokeColor = currentOverlay.strokeColor || fillColor;
+            let strokeWidth = currentOverlay.strokeWidth;
+            if (strokeWidth === undefined || strokeWidth === null || (isStrokeOnly && Number(strokeWidth) <= 0)) {
+                strokeWidth = isShape
+                    ? (shapeDef && shapeDef.isStrokeShape ? (shapeDef.defaultStrokeWidth || 7) : 0)
+                    : (svgStrokeInfo ? svgStrokeInfo.defaultNormalizedWidth : 0);
+            }
             document.getElementById('overlay-fill-color').value = fillColor;
             document.getElementById('overlay-fill-color-hex').value = fillColor;
             document.getElementById('overlay-stroke-color').value = strokeColor;
             document.getElementById('overlay-stroke-color-hex').value = strokeColor;
-            document.getElementById('overlay-stroke-width').value = strokeWidth;
+            strokeWidthInput.value = strokeWidth;
             document.getElementById('overlay-stroke-width-value').textContent = formatValue(strokeWidth) + 'px';
 
             document.querySelectorAll('#overlay-color-swatches .element-swatch').forEach(sw => {
@@ -3605,6 +3633,7 @@ function setupEventListeners() {
 
     // Overlay & Elements settings
     initElementsPicker();
+    setupOverlayCanvasDrag();
     document.getElementById('add-overlay-btn').addEventListener('click', addOverlay);
 
     document.getElementById('overlay-use-custom-color-toggle').addEventListener('click', function () {
@@ -3650,8 +3679,9 @@ function setupEventListeners() {
     });
 
     document.getElementById('overlay-stroke-width').addEventListener('input', (e) => {
-        setOverlaySetting('strokeWidth', parseInt(e.target.value));
-        document.getElementById('overlay-stroke-width-value').textContent = formatValue(e.target.value) + 'px';
+        const val = parseFloat(e.target.value);
+        setOverlaySetting('strokeWidth', val);
+        document.getElementById('overlay-stroke-width-value').textContent = formatValue(val) + 'px';
         updateOverlaysList();
         updateCanvas();
     });
@@ -6665,47 +6695,201 @@ function initElementsPicker() {
     renderGrid();
 }
 
-function drawOverlaysToContext(context, dims, screenshot) {
+let _overlayDragState = null;
+
+function getOverlayBounds(ol, dims, onLoadCallback = null) {
+    if (!ol || !ol.enabled) return null;
+
+    const isShape = ol.type === 'shape' || Boolean(ol.shapeId);
+    const isSvg = !isShape && (ol.type === 'svg' || Boolean(ol.svgContent));
+    const isVector = isShape || isSvg;
+    let img = null;
+
+    if (isShape && typeof getElementImage === 'function') {
+        img = getElementImage(
+            ol.shapeId,
+            ol.fillColor,
+            ol.strokeColor,
+            ol.strokeWidth,
+            onLoadCallback
+        );
+        if (!img) return null;
+    } else if (isSvg && typeof getCustomSvgImage === 'function') {
+        img = getCustomSvgImage(
+            ol.svgContent,
+            ol.fillColor,
+            ol.useCustomColor !== false,
+            ol.strokeWidth,
+            ol.strokeColor,
+            onLoadCallback
+        );
+        if (!img) return null;
+    } else {
+        if (!ol.image || !(ol.image instanceof HTMLImageElement)) return null;
+        img = ol.image;
+    }
+
+    const scale = ol.scale / 100;
+    const imgWidth = dims.width * scale;
+    const aspect = (img.naturalHeight || img.height || 100) / (img.naturalWidth || img.width || 100);
+    const imgHeight = aspect * imgWidth;
+
+    const x = (dims.width - imgWidth) * (ol.x / 100);
+    const y = (dims.height - imgHeight) * (ol.y / 100);
+    const centerX = x + imgWidth / 2;
+    const centerY = y + imgHeight / 2;
+
+    return { img, isVector, x, y, imgWidth, imgHeight, centerX, centerY };
+}
+
+function hitTestCanvasOverlay(clientX, clientY) {
+    const screenshot = getCurrentScreenshot();
+    if (!screenshot || !canvas) return null;
     const overlays = screenshot.screenshot.overlays || [];
-    overlays.forEach(ol => {
-        if (!ol.enabled) return;
+    if (overlays.length === 0) return null;
 
-        const isShape = ol.type === 'shape' || Boolean(ol.shapeId);
-        const isSvg = !isShape && (ol.type === 'svg' || Boolean(ol.svgContent));
-        const isVector = isShape || isSvg;
-        let img = null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
 
-        if (isShape && typeof getElementImage === 'function') {
-            img = getElementImage(
-                ol.shapeId,
-                ol.fillColor,
-                ol.strokeColor,
-                ol.strokeWidth,
-                () => updateCanvas()
-            );
-            if (!img) return;
-        } else if (isSvg && typeof getCustomSvgImage === 'function') {
-            img = getCustomSvgImage(
-                ol.svgContent,
-                ol.fillColor,
-                ol.useCustomColor !== false,
-                () => updateCanvas()
-            );
-            if (!img) return;
-        } else {
-            if (!ol.image || !(ol.image instanceof HTMLImageElement)) return;
-            img = ol.image;
+    const dims = getCanvasDimensions();
+    const cx = ((clientX - rect.left) / rect.width) * dims.width;
+    const cy = ((clientY - rect.top) / rect.height) * dims.height;
+    const hitPad = Math.max(14, dims.width * 0.012);
+
+    // Check topmost overlay first
+    for (let i = overlays.length - 1; i >= 0; i--) {
+        const ol = overlays[i];
+        const b = getOverlayBounds(ol, dims);
+        if (!b) continue;
+
+        const dx = cx - b.centerX;
+        const dy = cy - b.centerY;
+        const rad = -(ol.rotation || 0) * Math.PI / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const localX = dx * cos - dy * sin;
+        const localY = dx * sin + dy * cos;
+
+        if (Math.abs(localX) <= b.imgWidth / 2 + hitPad && Math.abs(localY) <= b.imgHeight / 2 + hitPad) {
+            return { index: i, overlay: ol, bounds: b, canvasX: cx, canvasY: cy };
+        }
+    }
+    return null;
+}
+
+function setupOverlayCanvasDrag() {
+    if (!canvas) return;
+
+    canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || isSpacePressed || isPanningWorkspace) return;
+        const hit = hitTestCanvasOverlay(e.clientX, e.clientY);
+        if (!hit) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        // Select the clicked overlay if not already selected
+        if (state.selectedOverlayIndex !== hit.index) {
+            state.selectedOverlayIndex = hit.index;
+            updateOverlaysList();
+            syncUIWithState();
         }
 
-        const scale = ol.scale / 100;
-        const imgWidth = dims.width * scale;
-        const aspect = (img.naturalHeight || img.height || 100) / (img.naturalWidth || img.width || 100);
-        const imgHeight = aspect * imgWidth;
+        const dims = getCanvasDimensions();
+        _overlayDragState = {
+            pointerId: e.pointerId,
+            index: hit.index,
+            overlay: hit.overlay,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            startOlX: hit.overlay.x,
+            startOlY: hit.overlay.y,
+            denomX: dims.width - hit.bounds.imgWidth,
+            denomY: dims.height - hit.bounds.imgHeight,
+            dims
+        };
 
-        const x = (dims.width - imgWidth) * (ol.x / 100);
-        const y = (dims.height - imgHeight) * (ol.y / 100);
-        const centerX = x + imgWidth / 2;
-        const centerY = y + imgHeight / 2;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        canvas.style.cursor = 'grabbing';
+        updateCanvas();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (_overlayDragState) {
+            if (e.pointerId !== _overlayDragState.pointerId) return;
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            const { overlay, startClientX, startClientY, startOlX, startOlY, denomX, denomY, dims } = _overlayDragState;
+            let deltaCanvasX = ((e.clientX - startClientX) / rect.width) * dims.width;
+            let deltaCanvasY = ((e.clientY - startClientY) / rect.height) * dims.height;
+
+            // Shift-key axis lock
+            if (e.shiftKey) {
+                if (Math.abs(deltaCanvasX) >= Math.abs(deltaCanvasY)) {
+                    deltaCanvasY = 0;
+                } else {
+                    deltaCanvasX = 0;
+                }
+            }
+
+            if (Math.abs(denomX) > 1) {
+                const rawX = startOlX + (deltaCanvasX / denomX) * 100;
+                overlay.x = Math.round(Math.max(-50, Math.min(150, rawX)) * 10) / 10;
+            }
+            if (Math.abs(denomY) > 1) {
+                const rawY = startOlY + (deltaCanvasY / denomY) * 100;
+                overlay.y = Math.round(Math.max(-50, Math.min(150, rawY)) * 10) / 10;
+            }
+
+            const xInput = document.getElementById('overlay-x');
+            const xVal = document.getElementById('overlay-x-value');
+            const yInput = document.getElementById('overlay-y');
+            const yVal = document.getElementById('overlay-y-value');
+            if (xInput) xInput.value = overlay.x;
+            if (xVal) xVal.textContent = formatValue(overlay.x) + '%';
+            if (yInput) yInput.value = overlay.y;
+            if (yVal) yVal.textContent = formatValue(overlay.y) + '%';
+
+            updateCanvas();
+            return;
+        }
+
+        if (isSpacePressed || isPanningWorkspace) {
+            canvas.style.cursor = '';
+            return;
+        }
+        const hover = hitTestCanvasOverlay(e.clientX, e.clientY);
+        canvas.style.cursor = hover ? 'grab' : '';
+    });
+
+    const endOverlayDrag = (e) => {
+        if (!_overlayDragState) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== _overlayDragState.pointerId) return;
+        const pid = _overlayDragState.pointerId;
+        _overlayDragState = null;
+        try { canvas.releasePointerCapture(pid); } catch (err) { /* ignore */ }
+        const hover = e ? hitTestCanvasOverlay(e.clientX, e.clientY) : null;
+        canvas.style.cursor = hover ? 'grab' : '';
+        updateCanvas();
+    };
+
+    canvas.addEventListener('pointerup', endOverlayDrag);
+    canvas.addEventListener('pointercancel', endOverlayDrag);
+    canvas.addEventListener('pointerleave', () => {
+        if (!_overlayDragState) {
+            canvas.style.cursor = '';
+        }
+    });
+}
+
+function drawOverlaysToContext(context, dims, screenshot) {
+    const overlays = screenshot.screenshot.overlays || [];
+    overlays.forEach((ol, idx) => {
+        const b = getOverlayBounds(ol, dims, () => updateCanvas());
+        if (!b) return;
+
+        const { img, isVector, x, y, imgWidth, imgHeight, centerX, centerY } = b;
 
         context.save();
 
@@ -6765,6 +6949,22 @@ function drawOverlaysToContext(context, dims, screenshot) {
         }
 
         context.restore();
+
+        // Draw subtle selection outline only while actively dragging on the main canvas
+        if (_overlayDragState && context === ctx && _overlayDragState.index === idx) {
+            context.save();
+            context.translate(centerX, centerY);
+            if (ol.rotation !== 0) {
+                context.rotate(ol.rotation * Math.PI / 180);
+            }
+            context.translate(-centerX, -centerY);
+            const lw = Math.max(2, dims.width * 0.0025);
+            context.strokeStyle = 'rgba(0, 122, 255, 0.9)';
+            context.lineWidth = lw;
+            context.setLineDash([lw * 3, lw * 2]);
+            context.strokeRect(x, y, imgWidth, imgHeight);
+            context.restore();
+        }
     });
 }
 
