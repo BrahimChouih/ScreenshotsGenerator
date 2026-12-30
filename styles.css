@@ -126,7 +126,8 @@ html.electron-app #settings-btn {
     flex: 1 1 0;
     width: 0;
     border-radius: 0;
-    padding: 12px 8px;
+    padding: 12px 4px;
+    font-size: 10.5px;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
 }
@@ -3962,6 +3963,172 @@ input[type="range"]::-webkit-slider-thumb {
     background: rgba(10, 132, 255, 0.18);
     border-color: var(--accent);
     color: var(--text-primary);
+}
+
+/* ===== Popouts Tab ===== */
+.add-popout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 12px;
+}
+
+.add-popout-btn:hover:not(:disabled) {
+    background: rgba(10, 132, 255, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.add-popout-btn:disabled {
+    cursor: not-allowed;
+}
+
+.popouts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.popouts-empty {
+    text-align: center;
+    padding: 20px 12px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.popouts-empty-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+    opacity: 0.7;
+    margin-top: 4px;
+}
+
+.popout-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--bg-tertiary);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.popout-item:hover {
+    border-color: var(--border-color);
+}
+
+.popout-item.selected {
+    border-color: var(--accent);
+    background: rgba(10, 132, 255, 0.15);
+}
+
+.popout-item-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.popout-item-thumb canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.popout-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.popout-item-name {
+    font-size: 12px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.popout-item-crop {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.popout-item-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.popout-item:hover .popout-item-actions,
+.popout-item.selected .popout-item-actions {
+    opacity: 1;
+}
+
+.popout-item-btn {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.popout-item-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.popout-item-btn.danger:hover {
+    background: rgba(255, 59, 48, 0.2);
+    color: #ff453a;
+}
+
+.popout-properties {
+    margin-top: 4px;
+}
+
+.popout-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.popout-crop-preview {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    cursor: default;
 }
 
 

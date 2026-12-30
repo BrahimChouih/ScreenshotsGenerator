@@ -1,7 +1,7 @@
 {
   "app.js": {
-    "mtime": 1798654783.7105873,
-    "ast_hash": "9370a07b30e6b700f9754612bfeb7c0a",
+    "mtime": 1798663283.1953518,
+    "ast_hash": "6ff91b42da1ef14c794448740c58aec4",
     "semantic_hash": ""
   },
   "electron/main.js": {
@@ -130,8 +130,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798654424.1395807,
-    "ast_hash": "5bcd82c460840538f3171a8201926b96",
+    "mtime": 1798663197.6893926,
+    "ast_hash": "ffcd989480a85568aef5609e757bdf66",
     "semantic_hash": ""
   },
   "img/icon.png": {
@@ -150,33 +150,33 @@
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/scripts/build_project.py": {
-    "mtime": 1798653392.607059,
-    "ast_hash": "02158e583601f6f2bc81e7368dd174e7",
+    "mtime": 1798658751.7895658,
+    "ast_hash": "38befe7cbb92d0f8bc6ce65ab9a5e168",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/scripts/validate_project.py": {
-    "mtime": 1798653392.6073527,
-    "ast_hash": "c279fb0593cdee4518618a708b5c7867",
+    "mtime": 1798658822.4068742,
+    "ast_hash": "0681c50c087fec9e8c4ecf7584bacf95",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/SKILL.md": {
-    "mtime": 1798653392.6062539,
-    "ast_hash": "0230ccb3230464aa864ad2eb3920e5c5",
+    "mtime": 1798658822.4199085,
+    "ast_hash": "b2220f30fe8c30f1405c34d1894ae10d",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/references/design-capabilities.md": {
-    "mtime": 1798651055.0117188,
-    "ast_hash": "5156d11ca99411dc1b3dca282e611565",
+    "mtime": 1798658822.4324667,
+    "ast_hash": "ab6114b5117a0fdbee1ba273a4d13961",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/references/project-format.md": {
-    "mtime": 1798653392.6067538,
-    "ast_hash": "55c13aaa2bc0de6096cbe5ba070da9bb",
+    "mtime": 1798658844.935104,
+    "ast_hash": "2fe4fa7fd8c2f91b33248983ae0be12a",
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/references/validation-workflow.md": {
-    "mtime": 1798651055.012396,
-    "ast_hash": "ea85e8f47930c8ae062a302fcca1bbcb",
+    "mtime": 1798658822.4666142,
+    "ast_hash": "210ea42708119d49ec8de239c22b165f",
     "semantic_hash": ""
   },
   "skill-prompt.md": {
@@ -185,8 +185,8 @@
     "semantic_hash": ""
   },
   ".agents/skills/screenshot-project-generator/scripts/inspect_screenshot.py": {
-    "mtime": 1798651055.0136318,
-    "ast_hash": "59637125e83dad5f8d66493e99f4833e",
+    "mtime": 1798658751.771929,
+    "ast_hash": "e3a236ca77cde726bbfbc623653856cd",
     "semantic_hash": ""
   },
   "elements-library.js": {

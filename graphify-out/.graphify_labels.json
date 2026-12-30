@@ -43,6 +43,8 @@
   "41": "speckit.taskstoissues.md",
   "42": "preload-preferences.js",
   "43": "translateAllText",
+  "44": "Validation & Editor Import Verification Workflow",
+  "45": "createNewScreenshot",
   "46": "SpecKit Checklist Command",
   "47": "SpecKit Clarify Command",
   "48": "SpecKit Constitution Command",
@@ -55,6 +57,10 @@
   "55": "AI Provider Selection UI",
   "56": "App Store Screenshot Generator Documentation",
   "57": "build_project.py",
+  "58": "SKILL.md",
   "59": "saveState",
-  "60": "updateCanvas"
+  "60": "updateCanvas",
+  "61": "5. UI Breakout Overlays & Curved Callout Arrows (Secret Sauce)",
+  "62": "Nested Object Schemas",
+  "63": "4. 2D Device Rendering Math & Locked Studio Grid Recipes"
 }
